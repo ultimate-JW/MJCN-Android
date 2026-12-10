@@ -1,10 +1,5 @@
 package com.ultimatejw.mjcn.ui.main.home
 
-import com.ultimatejw.mjcn.data.demo.DemoData
-import com.ultimatejw.mjcn.utils.formatDday
-import android.content.res.ColorStateList
-import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -17,44 +12,73 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.ultimatejw.mjcn.R
+import com.ultimatejw.mjcn.data.demo.DemoData
 import com.ultimatejw.mjcn.databinding.FragmentHomeBinding
-import com.ultimatejw.mjcn.databinding.ItemHomeInfoBinding
-import com.ultimatejw.mjcn.databinding.ItemHomeNoticeBinding
-import com.ultimatejw.mjcn.databinding.ItemHomeThemeBinding
+import com.ultimatejw.mjcn.databinding.ItemTodayClassV2Binding
 import com.ultimatejw.mjcn.domain.model.Info
-import com.ultimatejw.mjcn.domain.model.InfoCategory
 import com.ultimatejw.mjcn.domain.model.Notice
-import com.ultimatejw.mjcn.domain.model.NoticeCategory
-import com.ultimatejw.mjcn.domain.model.Theme
+import com.ultimatejw.mjcn.domain.model.TodayClass
+import com.ultimatejw.mjcn.ui.main.news.NewsAdapter
+import com.ultimatejw.mjcn.ui.main.news.NewsDivider
+import com.ultimatejw.mjcn.ui.main.news.NewsItem
+import com.ultimatejw.mjcn.utils.formatDday
+import com.ultimatejw.mjcn.utils.showToast
 import dagger.hilt.android.AndroidEntryPoint
+import java.time.LocalTime
 
+/** 홈 (Figma NEW2 / 홈) */
 @AndroidEntryPoint
 class HomeFragment : Fragment() {
 
-    private var _binding: FragmentHomeBinding? = null
-    private val binding get() = _binding!!
-
+    private var _b: FragmentHomeBinding? = null
+    private val b get() = _b!!
     private val viewModel: HomeViewModel by viewModels()
+    private lateinit var deadlineAdapter: NewsAdapter
 
-    private val todayClassAdapter = TodayClassAdapter()
+    /** "지금 해야 할 일" 카드가 가리키는 항목 */
+    private var todoItem: NewsItem? = null
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        _binding = FragmentHomeBinding.inflate(inflater, container, false)
-        return binding.root
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, s: Bundle?): View {
+        _b = FragmentHomeBinding.inflate(inflater, container, false)
+        return b.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.viewModel = viewModel
-        binding.lifecycleOwner = viewLifecycleOwner
-        setupRecyclerViews()
-        setupNavigation()
-        setupSwipeRefresh()
-        observeViewModel()
+        val nav = findNavController()
+
+        deadlineAdapter = NewsAdapter(onClick = ::openDetail, onBookmark = { item ->
+            when (item) {
+                is NewsItem.School -> viewModel.toggleNoticeBookmark(item.notice)
+                is NewsItem.Outside -> viewModel.toggleInfoBookmark(item.info)
+            }
+        })
+        b.rvDeadline.layoutManager = LinearLayoutManager(requireContext())
+        b.rvDeadline.adapter = deadlineAdapter
+        b.rvDeadline.addItemDecoration(NewsDivider(requireContext()))
+
+        b.btnProfile.setOnClickListener { nav.navigate(R.id.action_home_to_settings) }
+        b.btnNoti.setOnClickListener { showToast("새 알림이 없어요") }
+        b.rowRemaining.setOnClickListener { nav.navigate(R.id.action_home_to_graduation) }
+        b.btnTimetable.setOnClickListener { selectTab(R.id.myStudyFragment) }
+        b.btnNewsAll.setOnClickListener { selectTab(R.id.newsFragment) }
+        b.btnTodoDetail.setOnClickListener {
+            todoItem?.let(::openDetail) ?: selectTab(R.id.newsFragment)
+        }
+        b.btnTodoAi.setOnClickListener {
+            val question = when (val t = todoItem) {
+                is NewsItem.School -> "'${t.notice.title}' 공지 내용을 요약하고 내가 해야 할 일을 알려줘."
+                is NewsItem.Outside -> "'${t.info.title}' 지원하려면 어떻게 준비하면 좋을까?"
+                null -> ""
+            }
+            nav.navigate(R.id.action_home_to_chatDetail, bundleOf("sessionId" to "", "initialMessage" to question))
+        }
+
+        b.swipeRefresh.setColorSchemeColors(ContextCompat.getColor(requireContext(), R.color.ds_primary_deep))
+        b.swipeRefresh.setOnRefreshListener { viewModel.refresh() }
+        viewModel.isRefreshing.observe(viewLifecycleOwner) { b.swipeRefresh.isRefreshing = it }
+
+        viewModel.uiState.observe(viewLifecycleOwner, ::render)
     }
 
     override fun onResume() {
@@ -62,242 +86,116 @@ class HomeFragment : Fragment() {
         viewModel.refresh()
     }
 
-    private fun setupSwipeRefresh() {
-        binding.swipeRefresh.setColorSchemeColors(
-            ContextCompat.getColor(requireContext(), R.color.point_color1)
-        )
-        binding.swipeRefresh.setOnRefreshListener {
-            viewModel.refresh()
+    private fun render(state: HomeUiState) {
+        val user = state.currentUser
+        val name = state.dashboardUserName.ifBlank { user?.name.orEmpty() }
+        b.tvTitle.text = if (name.isNotBlank()) "${name}님, 안녕하세요" else "안녕하세요!"
+        b.tvSubtitle.text = user?.let {
+            val major = it.major ?: it.department ?: ""
+            "$major ${it.grade}학년 · ${DemoData.academicYear()}-${it.semester.coerceIn(1, 2)}학기".trim()
+        }.orEmpty()
+
+        // 졸업 · 종강
+        b.tvDday.text = state.semesterEndDday
+        val study = state.study
+        if (study != null) {
+            b.tvGradPercent.text = "${study.percent}%"
+            b.tvGradCredits.text = "${study.earned} / ${study.required}학점"
+            b.progressGrad.setProgressCompat(study.percent, false)
+            val n = study.remainingMajorRequired.size
+            b.tvRemaining.text = if (n > 0) "남은 전공필수 ${n}과목" else "졸업요건 자세히 보기"
+        } else {
+            b.tvGradPercent.text = state.gradProgress
+            b.progressGrad.setProgressCompat(state.gradProgress.trimEnd('%').toIntOrNull() ?: 0, false)
         }
-        viewModel.isRefreshing.observe(viewLifecycleOwner) { refreshing ->
-            binding.swipeRefresh.isRefreshing = refreshing
-        }
+
+        // 마감 임박: 마감 전 교외 정보(D-day 순) → 교내 공지 순으로 3개
+        val deadline = buildList<NewsItem> {
+            addAll(state.infoList.filter { it.dday >= 0 }.sortedBy { it.dday }.map(NewsItem::Outside))
+            addAll(state.noticeList.map(NewsItem::School))
+        }.take(3)
+        deadlineAdapter.submitList(deadline)
+        b.rvDeadline.visibility = if (deadline.isEmpty()) View.GONE else View.VISIBLE
+        b.tvDeadlineEmpty.visibility = if (deadline.isEmpty()) View.VISIBLE else View.GONE
+
+        renderTodo(state.infoList, state.noticeList)
+        renderClasses(state.todayClasses)
     }
 
-    private fun setupRecyclerViews() {
-        binding.rvTodayClass.layoutManager = LinearLayoutManager(requireContext())
-        binding.rvTodayClass.adapter = todayClassAdapter
-    }
-
-    private fun bindNoticeItems(notices: List<Notice>) {
-        val container = binding.llNoticeItems
-        container.removeAllViews()
-        val inflater = LayoutInflater.from(requireContext())
-        val context = requireContext()
-        val radius = context.resources.displayMetrics.density * 22
-        notices.take(3).forEach { notice ->
-            val itemBinding = ItemHomeNoticeBinding.inflate(inflater, container, false)
-            itemBinding.tvCategory.text = notice.category
-            itemBinding.tvTitle.text = notice.title
-            itemBinding.tvDate.text = notice.date
-            itemBinding.btnBookmark.setBackgroundResource(
-                if (notice.isBookmarked) R.drawable.ic_bookmark_filled else R.drawable.ic_bookmark
-            )
-            itemBinding.root.setOnClickListener { openNoticeDetail(notice) }
-            itemBinding.btnBookmark.setOnClickListener { viewModel.toggleNoticeBookmark(notice) }
-            val category = NoticeCategory.from(notice.category)
-            val bgColor = when (category) {
-                NoticeCategory.NORMAL             -> R.color.category_normal_bg
-                NoticeCategory.ACADEMIC           -> R.color.category_academic_bg
-                NoticeCategory.OVERSEAS           -> R.color.category_overseas_bg
-                NoticeCategory.CONTEST            -> R.color.category_contest_bg
-                NoticeCategory.ACTIVITY           -> R.color.category_activity_bg
-                NoticeCategory.CAREER             -> R.color.category_career_bg
-                NoticeCategory.CAREER_SIMPLE      -> R.color.category_career_simple_bg
-                NoticeCategory.SCHOLARSHIP        -> R.color.category_scholarship_bg
-                NoticeCategory.SCHOLARSHIP_SIMPLE -> R.color.category_scholarship_simple_bg
-            }
-            val textColor = when (category) {
-                NoticeCategory.NORMAL             -> R.color.category_normal_text
-                NoticeCategory.ACADEMIC           -> R.color.category_academic_text
-                NoticeCategory.OVERSEAS           -> R.color.category_overseas_text
-                NoticeCategory.CONTEST            -> R.color.category_contest_text
-                NoticeCategory.ACTIVITY           -> R.color.category_activity_text
-                NoticeCategory.CAREER             -> R.color.category_career_text
-                NoticeCategory.CAREER_SIMPLE      -> R.color.category_career_simple_text
-                NoticeCategory.SCHOLARSHIP        -> R.color.category_scholarship_text
-                NoticeCategory.SCHOLARSHIP_SIMPLE -> R.color.category_scholarship_simple_text
-            }
-            itemBinding.layoutCategoryChip.background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                setColor(ContextCompat.getColor(context, bgColor))
-                cornerRadius = radius
-            }
-            itemBinding.tvCategory.setTextColor(ContextCompat.getColor(context, textColor))
-            container.addView(itemBinding.root)
+    private fun renderTodo(infos: List<Info>, notices: List<Notice>) {
+        val urgent = infos.filter { it.dday in 0..14 }.minByOrNull { it.dday }
+        todoItem = urgent?.let(NewsItem::Outside) ?: notices.firstOrNull()?.let(NewsItem::School)
+        b.tvTodo.text = when {
+            urgent != null && urgent.dday == 0 -> "‘${urgent.title}’ 오늘 마감이에요"
+            urgent != null -> "‘${urgent.title}’ 마감이 ${urgent.dday}일 남았어요"
+            notices.isNotEmpty() -> notices.first().title
+            else -> "오늘도 좋은 하루 보내세요"
         }
+        b.btnTodoDetail.text = if (todoItem is NewsItem.Outside) "자세히 보기" else "관련 공지"
     }
 
-    private fun bindInfoItems(infos: List<Info>) {
-        val container = binding.llInfoItems
-        container.removeAllViews()
-        val inflater = LayoutInflater.from(requireContext())
-        val context = requireContext()
-        val radius = context.resources.displayMetrics.density * 22
-        infos.take(3).forEach { info ->
-            val itemBinding = ItemHomeInfoBinding.inflate(inflater, container, false)
-            itemBinding.tvCategory.text = info.category
-            itemBinding.tvTitle.text = info.title
-            itemBinding.tvDday.text = formatDday(info.dday)
-            // 서버에 팀/개인 구분 필드가 없어 주최측을 표시 (예전엔 항상 "개인"으로 고정 표시됨)
-            itemBinding.tvGroup.text = info.team
-            itemBinding.btnBookmark.setBackgroundResource(
-                if (info.isBookmarked) R.drawable.ic_bookmark_filled else R.drawable.ic_bookmark
-            )
-            itemBinding.root.setOnClickListener { openInfoDetail(info) }
-            itemBinding.btnBookmark.setOnClickListener { viewModel.toggleInfoBookmark(info) }
-            val category = InfoCategory.from(info.category)
-            val bgColor = when (category) {
-                InfoCategory.BOOTCAMP  -> R.color.category_academic_bg
-                InfoCategory.CONTEST   -> R.color.category_contest_bg
-                InfoCategory.SUPPORT   -> R.color.category_scholarship_bg
-                InfoCategory.ACTIVITY  -> R.color.category_activity_bg
-                InfoCategory.EDUCATION -> R.color.category_career_bg
+    private fun renderClasses(classes: List<TodayClass>) {
+        b.containerClasses.removeAllViews()
+        if (classes.isEmpty()) {
+            val row = ItemTodayClassV2Binding.inflate(layoutInflater, b.containerClasses, true)
+            row.tvTime.visibility = View.GONE
+            row.tvName.text = "오늘은 수업이 없어요"
+            row.tvName.setTextColor(ContextCompat.getColor(requireContext(), R.color.ds_text_tertiary))
+            return
+        }
+        val now = LocalTime.now()
+        val ctx = requireContext()
+        classes.sortedBy { it.startTime }.forEach { c ->
+            val row = ItemTodayClassV2Binding.inflate(layoutInflater, b.containerClasses, true)
+            row.tvTime.text = c.startTime
+            row.tvName.text = c.name
+            row.tvRoom.text = listOf(c.building, c.room).filter { it.isNotBlank() }.joinToString(" ")
+            val start = parseTime(c.startTime)
+            val end = parseTime(c.endTime)
+            when {
+                end != null && now.isAfter(end) -> row.root.alpha = 0.45f
+                start != null && end != null && !now.isBefore(start) -> {
+                    row.tvNow.visibility = View.VISIBLE
+                    row.tvTime.setTextColor(ContextCompat.getColor(ctx, R.color.ds_primary_deep))
+                    row.tvTime.typeface = androidx.core.content.res.ResourcesCompat.getFont(ctx, R.font.pretendard_bold)
+                }
+                else -> row.tvTime.setTextColor(ContextCompat.getColor(ctx, R.color.ds_text_primary))
             }
-            val textColor = when (category) {
-                InfoCategory.BOOTCAMP  -> R.color.category_academic_text
-                InfoCategory.CONTEST   -> R.color.category_contest_text
-                InfoCategory.SUPPORT   -> R.color.category_scholarship_text
-                InfoCategory.ACTIVITY  -> R.color.category_activity_text
-                InfoCategory.EDUCATION -> R.color.category_career_text
-            }
-            itemBinding.layoutCategoryChip.background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                setColor(ContextCompat.getColor(context, bgColor))
-                cornerRadius = radius
-            }
-            itemBinding.tvCategory.setTextColor(ContextCompat.getColor(context, textColor))
-            container.addView(itemBinding.root)
         }
     }
 
-    private fun bindThemeItems(themes: List<Theme>) {
-        val container = binding.llThemeItems
-        container.removeAllViews()
-        val inflater = LayoutInflater.from(requireContext())
-        themes.forEach { theme ->
-            val itemBinding = ItemHomeThemeBinding.inflate(inflater, container, false)
-            itemBinding.tvTitle.text = theme.title
-            itemBinding.tvSubtitle.text = theme.subtitle
-            itemBinding.ivIcon.setImageResource(theme.iconRes)
-            itemBinding.layoutThemeIcon.backgroundTintList =
-                ColorStateList.valueOf(Color.parseColor(theme.iconBgColor))
-            itemBinding.root.setOnClickListener {
-                if (theme.id <= 0) return@setOnClickListener
+    private fun parseTime(t: String): LocalTime? = runCatching { LocalTime.parse(t.take(5)) }.getOrNull()
+
+    private fun selectTab(id: Int) {
+        requireActivity().findViewById<BottomNavigationView>(R.id.bottom_nav)?.selectedItemId = id
+    }
+
+    private fun openDetail(item: NewsItem) {
+        when (item) {
+            is NewsItem.School -> with(item.notice) {
                 findNavController().navigate(
-                    R.id.action_home_to_themeDetail,
-                    bundleOf("themeId" to theme.id)
+                    R.id.action_home_to_noticeDetail,
+                    bundleOf(
+                        "noticeId" to id, "noticeCategory" to category, "noticeTitle" to title,
+                        "noticeTeam" to team, "noticeDate" to date, "noticeSummary" to summary
+                    )
                 )
             }
-            container.addView(itemBinding.root)
-        }
-    }
-
-    private fun setupNavigation() {
-        binding.ivProfile.setOnClickListener {
-            findNavController().navigate(R.id.action_home_to_settings)
-        }
-
-        binding.btnCheckNotice.setOnClickListener {
-            // 대시보드 첫 번째(가장 관련도 높은) 공지로 이동. 없으면 공지 탭으로.
-            val first = viewModel.uiState.value?.noticeList?.firstOrNull()
-            if (first != null) {
-                openNoticeDetail(first)
-            } else {
-                requireActivity().findViewById<BottomNavigationView>(R.id.bottom_nav)
-                    ?.let { it.selectedItemId = R.id.noticeFragment }
+            is NewsItem.Outside -> with(item.info) {
+                findNavController().navigate(
+                    R.id.action_home_to_infoDetail,
+                    bundleOf(
+                        "infoId" to id, "infoCategory" to category, "infoTitle" to title,
+                        "infoTeam" to team, "infoDday" to dday,
+                        "infoStartDate" to (startDate ?: ""), "infoEndDate" to (endDate ?: "")
+                    )
+                )
             }
-        }
-        binding.btnAskAi.setOnClickListener {
-            findNavController().navigate(
-                R.id.action_home_to_chatDetail,
-                bundleOf("sessionId" to "")
-            )
-        }
-
-        binding.tvNoticeShowall.setOnClickListener {
-            requireActivity().findViewById<BottomNavigationView>(R.id.bottom_nav)
-                ?.let { it.selectedItemId = R.id.noticeFragment }
-        }
-
-        binding.tvInfoShowall.setOnClickListener {
-            requireActivity().findViewById<BottomNavigationView>(R.id.bottom_nav)
-                ?.let { it.selectedItemId = R.id.infoFragment }
-        }
-
-        binding.tvThemeShowall.setOnClickListener {
-            requireActivity().findViewById<BottomNavigationView>(R.id.bottom_nav)
-                ?.let { it.selectedItemId = R.id.themeFragment }
-        }
-    }
-
-    private fun openNoticeDetail(notice: Notice) {
-        val args = bundleOf(
-            "noticeId" to notice.id,
-            "noticeCategory" to notice.category,
-            "noticeTitle" to notice.title,
-            "noticeTeam" to notice.team,
-            "noticeDate" to notice.date,
-            "noticeSummary" to notice.summary
-        )
-        findNavController().navigate(R.id.action_home_to_noticeDetail, args)
-    }
-
-    private fun openInfoDetail(info: Info) {
-        val args = bundleOf(
-            "infoId" to info.id,
-            "infoCategory" to info.category,
-            "infoTitle" to info.title,
-            "infoTeam" to info.team,
-            "infoDday" to info.dday,
-            "infoStartDate" to (info.startDate ?: ""),
-            "infoEndDate" to (info.endDate ?: "")
-        )
-        findNavController().navigate(R.id.action_home_to_infoDetail, args)
-    }
-
-
-
-    private fun observeViewModel() {
-        viewModel.uiState.observe(viewLifecycleOwner) { state ->
-            val user = state.currentUser
-            val displayName = state.dashboardUserName.ifBlank { user?.name ?: "" }
-            binding.tvTitle.text = if (displayName.isNotBlank()) "안녕하세요, ${displayName}님" else "안녕하세요!"
-            binding.tvSubtitle.text = if (user != null && !user.major.isNullOrBlank()) {
-                val year = DemoData.academicYear()
-                "${user.major} ${user.grade}학년 · ${year}학년도 ${user.semester}학기"
-            } else ""
-
-            if (state.greetingMessage.isNotBlank()) {
-                binding.tvGuideContent.text = state.greetingMessage
-            }
-
-            todayClassAdapter.submitList(state.todayClasses)
-            val todayEmpty = state.todayClasses.isEmpty()
-            binding.tvTodayClassEmpty.visibility = if (todayEmpty) View.VISIBLE else View.GONE
-            binding.rvTodayClass.visibility = if (todayEmpty) View.GONE else View.VISIBLE
-
-            val noticeEmpty = state.noticeList.isEmpty()
-            binding.tvNoticeEmpty.visibility = if (noticeEmpty) View.VISIBLE else View.GONE
-            binding.llNoticeItems.visibility = if (noticeEmpty) View.GONE else View.VISIBLE
-            bindNoticeItems(state.noticeList)
-
-            val infoEmpty = state.infoList.isEmpty()
-            binding.tvInfoEmpty.visibility = if (infoEmpty) View.VISIBLE else View.GONE
-            binding.llInfoItems.visibility = if (infoEmpty) View.GONE else View.VISIBLE
-            bindInfoItems(state.infoList)
-
-            bindThemeItems(state.themeList)
-
-            binding.tvNewNoti.text = state.newNoticeCount.toString()
-            binding.tvNewInfo.text = state.newInfoCount.toString()
-            binding.tvJonggang.text = state.semesterEndDday
-            binding.tvGradu.text = state.gradProgress
         }
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
-        _binding = null
+        _b = null
     }
 }

@@ -133,4 +133,6 @@
     <string name="onboarding_feature3">수강신청부터 정정까지 미리 챙겨드려요</string>
     <string name="onboarding_feature4">졸업요건을 분석하고 수강 로드맵을 제공해요</string>
     <string name="onboarding_feature5">나에게 맞는 공모전만 골라드려요</string>
+    <string name="nav_news">소식</string>
+    <string name="nav_study">내 학업</string>
 </resources>

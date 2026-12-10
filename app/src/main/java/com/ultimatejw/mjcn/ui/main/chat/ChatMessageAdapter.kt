@@ -1,4 +1,4 @@
-﻿package com.ultimatejw.mjcn.ui.main.chat
+package com.ultimatejw.mjcn.ui.main.chat
 
 import com.ultimatejw.mjcn.utils.openUrlSafely
 import android.content.Intent
@@ -26,6 +26,8 @@ import com.ultimatejw.mjcn.domain.model.ReferencedItem
 class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(DiffCallback) {
 
     var onSuggestionClick: ((String) -> Unit)? = null
+    /** 다시 답변: 직전 사용자 질문을 다시 보냄 */
+    var onRetry: ((String) -> Unit)? = null
 
     var showLoading = false
         set(value) {
@@ -56,7 +58,13 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
         val message = getItem(position)
         when (holder) {
             is UserViewHolder -> holder.bind(message.content)
-            is AiViewHolder   -> holder.bind(message.content, message.referencedItems, onSuggestionClick)
+            is AiViewHolder   -> {
+                val prevUser = (position - 1 downTo 0).asSequence()
+                    .map { getItem(it) }.firstOrNull { it.isFromUser }?.content
+                holder.bind(message.content, message.referencedItems, onSuggestionClick) {
+                    prevUser?.let { q -> onRetry?.invoke(q) }
+                }
+            }
         }
     }
 
@@ -69,13 +77,32 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
         private val containerContent: LinearLayout = root.findViewById(R.id.container_content)
         private val containerSuggestions: LinearLayout = root.findViewById(R.id.container_suggestions)
         private val containerSuggestionItems: LinearLayout = root.findViewById(R.id.container_suggestion_items)
+        private val containerRefs: LinearLayout = root.findViewById(R.id.container_refs)
+        private val containerRefItems: LinearLayout = root.findViewById(R.id.container_ref_items)
+        private val tvRefsTitle: TextView = root.findViewById(R.id.tv_refs_title)
+        private val btnCopy: ImageView = root.findViewById(R.id.btn_copy)
+        private val btnLike: ImageView = root.findViewById(R.id.btn_like)
+        private val btnRetry: ImageView = root.findViewById(R.id.btn_retry)
 
-        fun bind(content: String, referencedItems: List<ReferencedItem>, onSuggestionClick: ((String) -> Unit)?) {
+        /** 글머리표 묶음을 담는 흰 카드 (Figma "주요 내용" 카드). 다른 줄이 오면 닫힘 */
+        private var bulletCard: LinearLayout? = null
+
+        fun bind(
+            content: String,
+            referencedItems: List<ReferencedItem>,
+            onSuggestionClick: ((String) -> Unit)?,
+            onRetry: () -> Unit,
+        ) {
             val ctx = itemView.context
             val density = ctx.resources.displayMetrics.density
 
             containerContent.removeAllViews()
             containerSuggestionItems.removeAllViews()
+            containerRefItems.removeAllViews()
+            bulletCard = null
+
+            bindRefs(ctx, referencedItems)
+            bindActions(ctx, content, onRetry)
 
             val parsed = parseAiContent(content)
 
@@ -184,7 +211,7 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
                             ctx.openUrlSafely(url)
                         }
                         override fun updateDrawState(ds: android.text.TextPaint) {
-                            ds.color = ctx.getColor(R.color.primary)
+                            ds.color = ctx.getColor(R.color.ds_primary_deep)
                             ds.isUnderlineText = true
                         }
                     }, start, sb.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -200,6 +227,7 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
         }
 
         private fun addBoldLine(ctx: android.content.Context, container: LinearLayout, text: String, density: Float) {
+            bulletCard = null
             val tv = TextView(ctx).apply {
                 this.text = text
                 textSize = 16f
@@ -215,8 +243,10 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
         }
 
         private fun addSectionTitle(ctx: android.content.Context, container: LinearLayout, text: String, density: Float) {
+            bulletCard = null
             val tv = TextView(ctx).apply {
                 this.text = renderMarkdown(ctx, text)
+                tag = TAG_SECTION
                 textSize = 15f
                 setTypeface(ResourcesCompat.getFont(ctx, R.font.pretendard_semibold), Typeface.BOLD)
                 setTextColor(ctx.getColor(R.color.font_color1))
@@ -228,12 +258,30 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
             container.addView(tv)
         }
 
-        private fun addBulletItem(ctx: android.content.Context, container: LinearLayout, text: String, density: Float) {
+        private fun addBulletItem(ctx: android.content.Context, outer: LinearLayout, text: String, density: Float) {
+            val container = bulletCard ?: LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                background = ContextCompat.getDrawable(ctx, R.drawable.bg_ds_card)
+                val p = (14 * density).toInt()
+                setPadding(p, (10 * density).toInt(), p, (12 * density).toInt())
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = (10 * density).toInt() }
+                // 바로 앞 줄이 소제목이면 카드 안으로 옮김 ("주요 내용" 처럼)
+                val last = outer.getChildAt(outer.childCount - 1)
+                if (last is TextView && last.tag == TAG_SECTION) {
+                    outer.removeView(last)
+                    (last.layoutParams as LinearLayout.LayoutParams).topMargin = 0
+                    addView(last)
+                }
+                outer.addView(this)
+                bulletCard = this
+            }
             val tv = TextView(ctx).apply {
                 this.text = renderMarkdown(ctx, "• $text")
                 textSize = 14f
                 typeface = ResourcesCompat.getFont(ctx, R.font.pretendard_regular)
-                setTextColor(ctx.getColor(R.color.font_color1_1))
+                setTextColor(ctx.getColor(R.color.ds_text_secondary))
                 setLineSpacing(2 * density, 1f)
                 setPadding((4 * density).toInt(), 0, 0, 0)
                 movementMethod = android.text.method.LinkMovementMethod.getInstance()
@@ -246,12 +294,13 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
         }
 
         private fun addBodyText(ctx: android.content.Context, container: LinearLayout, text: String, density: Float) {
+            bulletCard = null
             val tv = TextView(ctx).apply {
                 this.text = renderMarkdown(ctx, text)
-                textSize = 14f
+                textSize = 15f
                 typeface = ResourcesCompat.getFont(ctx, R.font.pretendard_regular)
-                setTextColor(ctx.getColor(R.color.font_color1))
-                setLineSpacing(2 * density, 1f)
+                setTextColor(ctx.getColor(R.color.ds_text_primary))
+                setLineSpacing(5 * density, 1f)
                 movementMethod = android.text.method.LinkMovementMethod.getInstance()
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
@@ -262,10 +311,11 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
         }
 
         private fun addLinkButton(ctx: android.content.Context, container: LinearLayout, label: String, url: String, density: Float) {
+            bulletCard = null
             val btnLayout = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER
-                background = ContextCompat.getDrawable(ctx, R.drawable.bg_btn_primary)
+                background = ContextCompat.getDrawable(ctx, R.drawable.bg_ds_suggestion)
                 isClickable = true
                 isFocusable = true
                 val heightPx = (46 * density).toInt()
@@ -281,7 +331,7 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
                 text = label
                 textSize = 14f
                 typeface = ResourcesCompat.getFont(ctx, R.font.pretendard_semibold)
-                setTextColor(ctx.getColor(R.color.white))
+                setTextColor(ctx.getColor(R.color.ds_primary_deep))
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
@@ -289,6 +339,7 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
             }
             val iconView = ImageView(ctx).apply {
                 setImageDrawable(ContextCompat.getDrawable(ctx, R.drawable.ic_external_link))
+                imageTintList = android.content.res.ColorStateList.valueOf(ctx.getColor(R.color.ds_primary_deep))
                 val size = (14 * density).toInt()
                 layoutParams = LinearLayout.LayoutParams(size, size).apply {
                     marginStart = (4 * density).toInt()
@@ -300,8 +351,9 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
         }
 
         private fun addDivider(ctx: android.content.Context, container: LinearLayout, density: Float) {
+            bulletCard = null
             val divider = View(ctx).apply {
-                setBackgroundColor(ctx.getColor(R.color.font_color4))
+                setBackgroundColor(ctx.getColor(R.color.ds_divider))
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     (1 * density).toInt()
@@ -320,25 +372,45 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
             density: Float,
             onClick: () -> Unit
         ) {
-            val tv = TextView(ctx).apply {
-                this.text = "\"$text\""
-                textSize = 13f
-                typeface = ResourcesCompat.getFont(ctx, R.font.pretendard_regular)
-                setTextColor(ctx.getColor(R.color.font_color1_1))
-                setLineSpacing(2 * density, 1f)
-                isClickable = true
-                isFocusable = true
-                val ripple = android.util.TypedValue()
-                ctx.theme.resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)
-                setBackgroundResource(ripple.resourceId)
-                setPadding(0, (6 * density).toInt(), 0, (6 * density).toInt())
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                )
-                setOnClickListener { onClick() }
-            }
+            val tv = LayoutInflater.from(ctx).inflate(R.layout.view_ds_suggestion, container, false) as TextView
+            tv.text = text
+            tv.setOnClickListener { onClick() }
             container.addView(tv)
+        }
+
+        private fun bindRefs(ctx: android.content.Context, refs: List<ReferencedItem>) {
+            containerRefs.visibility = if (refs.isEmpty()) View.GONE else View.VISIBLE
+            tvRefsTitle.text = "참고한 소식 ${refs.size}"
+            refs.forEach { ref ->
+                val row = LayoutInflater.from(ctx).inflate(R.layout.item_chat_ref, containerRefItems, false)
+                val tag = row.findViewById<TextView>(R.id.tv_tag)
+                val school = ref.type == "notice"
+                tag.text = if (school) "교내" else "교외"
+                tag.backgroundTintList = android.content.res.ColorStateList.valueOf(
+                    ctx.getColor(if (school) R.color.ds_info_container else R.color.ds_primary_container))
+                tag.setTextColor(ctx.getColor(if (school) R.color.ds_info else R.color.ds_primary_deep))
+                row.findViewById<TextView>(R.id.tv_title).text = ref.title
+                row.setOnClickListener { ctx.openUrlSafely(ref.url) }
+                containerRefItems.addView(row)
+            }
+        }
+
+        private fun bindActions(ctx: android.content.Context, content: String, onRetry: () -> Unit) {
+            btnCopy.setOnClickListener {
+                val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
+                cm?.setPrimaryClip(android.content.ClipData.newPlainText("AI 답변", content.replace("**", "")))
+                android.widget.Toast.makeText(ctx, "답변을 복사했어요", android.widget.Toast.LENGTH_SHORT).show()
+            }
+            btnLike.isSelected = false
+            btnLike.setImageResource(R.drawable.ic_ms_thumb_up)
+            btnLike.imageTintList = android.content.res.ColorStateList.valueOf(ctx.getColor(R.color.ds_text_tertiary))
+            btnLike.setOnClickListener {
+                it.isSelected = !it.isSelected
+                btnLike.setImageResource(if (it.isSelected) R.drawable.ic_ms_thumb_up_filled else R.drawable.ic_ms_thumb_up)
+                btnLike.imageTintList = android.content.res.ColorStateList.valueOf(
+                    ctx.getColor(if (it.isSelected) R.color.ds_primary_deep else R.color.ds_text_tertiary))
+            }
+            btnRetry.setOnClickListener { onRetry() }
         }
 
         private fun isTableBlock(block: String): Boolean {
@@ -347,6 +419,7 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
         }
 
         private fun addTable(ctx: android.content.Context, container: LinearLayout, block: String, density: Float) {
+            bulletCard = null
             val lines = block.lines().filter { it.isNotBlank() }
             val rows = mutableListOf<List<String>>()
 
@@ -364,14 +437,15 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
             if (rows.isEmpty()) return
 
             val colCount = rows.maxOf { it.size }
-            val primary = ContextCompat.getColor(ctx, R.color.primary)
+            val primary = ContextCompat.getColor(ctx, R.color.ds_primary_container)
             val font1 = ContextCompat.getColor(ctx, R.color.font_color1)
             val boldFont = ResourcesCompat.getFont(ctx, R.font.pretendard_bold)
             val regularFont = ResourcesCompat.getFont(ctx, R.font.pretendard_regular)
 
             val tableContainer = LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL
-                background = ContextCompat.getDrawable(ctx, R.drawable.bg_white_radius12)
+                background = ContextCompat.getDrawable(ctx, R.drawable.bg_ds_card)
+                clipToOutline = true
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
@@ -383,7 +457,7 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
                 val row = LinearLayout(ctx).apply {
                     orientation = LinearLayout.HORIZONTAL
                     if (isHeader) setBackgroundColor(primary)
-                    else if (rowIndex % 2 == 1) setBackgroundColor(0xFFF5F4FF.toInt())
+                    else if (rowIndex % 2 == 0) setBackgroundColor(ctx.getColor(R.color.ds_surface_variant))
                 }
 
                 for (i in 0 until colCount) {
@@ -396,7 +470,7 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
                         text = formatted.ifEmpty { "-" }
                         textSize = 11f
                         typeface = if (isHeader) boldFont else regularFont
-                        setTextColor(if (isHeader) android.graphics.Color.WHITE else font1)
+                        setTextColor(if (isHeader) ctx.getColor(R.color.ds_primary_deep) else font1)
                         setPadding((6 * density).toInt(), (6 * density).toInt(), (6 * density).toInt(), (6 * density).toInt())
                         layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                     }
@@ -404,7 +478,7 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
 
                     if (i < colCount - 1) {
                         val vDivider = android.view.View(ctx).apply {
-                            setBackgroundColor(if (isHeader) 0x40FFFFFF else 0xFFDDDDDD.toInt())
+                            setBackgroundColor(if (isHeader) 0x1A2E6B4F else ctx.getColor(R.color.ds_border))
                             layoutParams = LinearLayout.LayoutParams((1 * density).toInt(), LinearLayout.LayoutParams.MATCH_PARENT)
                         }
                         row.addView(vDivider)
@@ -415,7 +489,7 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
 
                 if (rowIndex < rows.size - 1) {
                     val hDivider = android.view.View(ctx).apply {
-                        setBackgroundColor(0xFFDDDDDD.toInt())
+                        setBackgroundColor(ctx.getColor(R.color.ds_border))
                         layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (1 * density).toInt())
                     }
                     tableContainer.addView(hDivider)
@@ -426,6 +500,7 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
         }
 
         private fun addSpacer(container: LinearLayout, height: Int) {
+            bulletCard = null
             val spacer = View(container.context).apply {
                 layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, height)
             }
@@ -440,6 +515,7 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
         private const val VIEW_TYPE_USER = 0
         private const val VIEW_TYPE_AI = 1
         private const val VIEW_TYPE_LOADING = 2
+        private const val TAG_SECTION = "section"
 
         private val DiffCallback = object : DiffUtil.ItemCallback<ChatMessage>() {
             override fun areItemsTheSame(old: ChatMessage, new: ChatMessage) = old.id == new.id

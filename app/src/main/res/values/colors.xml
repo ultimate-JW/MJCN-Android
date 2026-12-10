@@ -1,64 +1,94 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- ============================================================
+         2026-12 리디자인 디자인 토큰 (Figma neo-mjcn "DS / Colors")
+         새 화면은 반드시 아래 ds_* 토큰만 사용할 것.
+         다크 값은 values-night/colors.xml
+         ============================================================ -->
+    <color name="ds_primary">#A8D5BA</color>            <!-- 메인 버튼·활성 표시 (위 글자는 ds_on_primary) -->
+    <color name="ds_primary_deep">#2E6B4F</color>       <!-- 링크·선택 탭·아이콘 강조 -->
+    <color name="ds_primary_container">#EEF7F1</color>  <!-- 칩/선택 배경 -->
+    <color name="ds_on_primary">#1B211E</color>         <!-- 파스텔 위 글자 (흰색 금지) -->
+    <color name="ds_background">#F6F8F7</color>         <!-- 화면 배경 -->
+    <color name="ds_surface">#FFFFFF</color>            <!-- 카드·시트 -->
+    <color name="ds_surface_variant">#F0F3F1</color>    <!-- 입력창·보조 영역 -->
+    <color name="ds_border">#E3E8E5</color>
+    <color name="ds_divider">#EEF1EF</color>
+    <color name="ds_text_primary">#1B211E</color>
+    <color name="ds_text_secondary">#5B6660</color>
+    <color name="ds_text_tertiary">#8F9993</color>
+    <color name="ds_disabled">#C5CCC8</color>
+    <color name="ds_error">#C8443F</color>
+    <color name="ds_error_container">#FDECEB</color>
+    <color name="ds_warning">#A86B12</color>
+    <color name="ds_warning_container">#FDF4E3</color>
+    <color name="ds_info">#2F6B8F</color>
+    <color name="ds_info_container">#EAF4FA</color>
+
+    <!-- ============================================================
+         레거시 이름 → 새 토큰 매핑 (기존 화면이 깨지지 않도록 유지)
+         기존 보라 강조색은 대비를 위해 primary-deep 으로 매핑.
+         화면을 새 디자인으로 옮기면서 점차 ds_* 로 교체.
+         ============================================================ -->
     <!-- Primary -->
-    <color name="primary">#534AB7</color>
-    <color name="primary_dark">#4A3FB8</color>
-    <color name="primary_light">#EEF0FF</color>
-    <color name="primary_container">#E8E6FA</color>
+    <color name="primary">@color/ds_primary_deep</color>
+    <color name="primary_dark">#245A42</color>
+    <color name="primary_light">@color/ds_primary_container</color>
+    <color name="primary_container">@color/ds_primary_container</color>
 
     <!-- Background -->
-    <color name="background">#FFFFFF</color>
-    <color name="sheet_background">#F5F5F5</color>
-    <color name="surface">#F5F5F5</color>
-    <color name="surface_card">#FFFFFF</color>
-    <color name="box_color">#534AB7</color>
-    <color name="box2_color">#756EC5</color>
-    <color name="bg_sheet">#F5F5F5</color>
+    <color name="background">@color/ds_background</color>
+    <color name="sheet_background">@color/ds_surface_variant</color>
+    <color name="surface">@color/ds_surface_variant</color>
+    <color name="surface_card">@color/ds_surface</color>
+    <color name="box_color">@color/ds_primary_deep</color>
+    <color name="box2_color">#5E9C7C</color>
+    <color name="bg_sheet">@color/ds_surface_variant</color>
 
     <!-- Text -->
-    <color name="text_primary">#111111</color>
-    <color name="text_secondary">#595959</color>
-    <color name="text_hint">#CCCCCC</color>
-    <color name="text_disabled">#888888</color>
+    <color name="text_primary">@color/ds_text_primary</color>
+    <color name="text_secondary">@color/ds_text_secondary</color>
+    <color name="text_hint">@color/ds_disabled</color>
+    <color name="text_disabled">@color/ds_text_tertiary</color>
     <color name="text_on_primary">#FFFFFF</color>
 
     <!-- Input -->
-    <color name="input_background">#F5F5F5</color>
-    <color name="input_stroke">#E0E0E0</color>
-    <color name="input_stroke_focused">#5B4FCF</color>
+    <color name="input_background">@color/ds_surface_variant</color>
+    <color name="input_stroke">@color/ds_border</color>
+    <color name="input_stroke_focused">@color/ds_primary_deep</color>
 
-    <!--    Point Color -->
-    <color name="point_color1">#534AB7</color>
-    <color name="point_color2">#756EC5</color>
-    <color name="point_color3">#071648</color>
-    <color name="point_color4">#F9F8FF</color>
+    <!-- Point Color -->
+    <color name="point_color1">@color/ds_primary_deep</color>
+    <color name="point_color2">#5E9C7C</color>
+    <color name="point_color3">@color/ds_primary_deep</color>
+    <color name="point_color4">@color/ds_primary_container</color>
 
-    <!--    Font Color -->
-    <color name="font_color1">#1A1A1A</color>
-    <color name="font_color1_1">#595959</color>
-    <color name="font_color2">#888888</color>
-    <color name="font_color3">#B4B4B4</color>
-    <color name="font_color4">#CCCCCC</color>
-    <color name="font_color5">#FF0004</color>
+    <!-- Font Color -->
+    <color name="font_color1">@color/ds_text_primary</color>
+    <color name="font_color1_1">@color/ds_text_secondary</color>
+    <color name="font_color2">@color/ds_text_tertiary</color>
+    <color name="font_color3">#AEB6B1</color>
+    <color name="font_color4">@color/ds_disabled</color>
+    <color name="font_color5">@color/ds_error</color>
 
     <!-- Button -->
-    <color name="btn_primary">#534AB7</color>
-    <color name="btn_primary_disabled">#D0D0D0</color>
-    <color name="btn_text_disabled">#999999</color>
+    <color name="btn_primary">@color/ds_primary_deep</color>
+    <color name="btn_primary_disabled">@color/ds_disabled</color>
+    <color name="btn_text_disabled">@color/ds_text_tertiary</color>
     <color name="btn_kakao">#FEE500</color>
     <color name="btn_kakao_text">#3C1E1E</color>
 
     <!-- Bottom Nav -->
-    <color name="nav_active">#5B4FCF</color>
-    <color name="nav_inactive">#AAAAAA</color>
+    <color name="nav_active">@color/ds_primary_deep</color>
+    <color name="nav_inactive">@color/ds_text_tertiary</color>
 
     <!-- State -->
-    <color name="error">#E53935</color>
-    <color name="success">#43A047</color>
-    <color name="warning">#FB8C00</color>
+    <color name="error">@color/ds_error</color>
+    <color name="success">@color/ds_primary_deep</color>
+    <color name="warning">@color/ds_warning</color>
 
     <!-- Divider -->
-    <color name="divider">#EEEEEE</color>
+    <color name="divider">@color/ds_divider</color>
 
     <!-- Notice Category Chip -->
     <color name="category_normal_bg">#FBEDFC</color>
@@ -81,11 +111,11 @@
     <color name="category_scholarship_simple_text">#15803D</color>
 
     <!-- Interest Chip -->
-    <color name="interest_chip_selected_bg">#E8E6FB</color>
+    <color name="interest_chip_selected_bg">@color/ds_primary_container</color>
 
     <!-- Etc -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="transparent">#00000000</color>
-    <color name="box_border">#F4F4F4</color>
+    <color name="box_border">@color/ds_divider</color>
 </resources>

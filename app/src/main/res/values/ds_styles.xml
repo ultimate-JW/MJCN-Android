@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2026-12 리디자인 공통 스타일 (Figma "DS / Typography" · "DS / Components") -->
+<resources>
+    <!-- ===== Typography: Pretendard · 자간 -2% ===== -->
+    <style name="DS.Text" parent="">
+        <item name="android:fontFamily">@font/pretendard_regular</item>
+        <item name="android:textColor">@color/ds_text_primary</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="DS.Text.Display">
+        <item name="android:textSize">28sp</item>
+        <item name="android:fontFamily">@font/pretendard_bold</item>
+    </style>
+    <style name="DS.Text.Title1">
+        <item name="android:textSize">24sp</item>
+        <item name="android:fontFamily">@font/pretendard_bold</item>
+    </style>
+    <style name="DS.Text.Title2">
+        <item name="android:textSize">20sp</item>
+        <item name="android:fontFamily">@font/pretendard_semibold</item>
+    </style>
+    <style name="DS.Text.Title3">
+        <item name="android:textSize">18sp</item>
+        <item name="android:fontFamily">@font/pretendard_semibold</item>
+    </style>
+    <style name="DS.Text.Body1">
+        <item name="android:textSize">16sp</item>
+    </style>
+    <style name="DS.Text.Body1Strong">
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">@font/pretendard_semibold</item>
+    </style>
+    <style name="DS.Text.Body2">
+        <item name="android:textSize">14sp</item>
+    </style>
+    <style name="DS.Text.Label">
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">@font/pretendard_medium</item>
+    </style>
+    <style name="DS.Text.Caption">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/ds_text_tertiary</item>
+    </style>
+    <style name="DS.Text.CaptionStrong">
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">@font/pretendard_semibold</item>
+    </style>
+
+    <!-- ===== Components ===== -->
+    <!-- 화면 상단 큰 제목 (소식·AI 채팅·내 학업) -->
+    <style name="DS.Text.ScreenTitle" parent="DS.Text.Title1" />
+
+    <!-- 섹션 제목 (오늘 수업, 마감 임박 ...) -->
+    <style name="DS.Text.Section" parent="DS.Text.Title3" />
+
+    <!-- 섹션 우측 "전체 보기 >" 링크 -->
+    <style name="DS.Text.SectionLink" parent="DS.Text.Body2">
+        <item name="android:textColor">@color/ds_text_secondary</item>
+        <item name="android:drawableEnd">@drawable/ic_ds_chevron_small</item>
+        <item name="android:drawablePadding">2dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+    </style>
+
+    <!-- 흰 카드 (radius 16, 그림자 없음) -->
+    <style name="DS.Card" parent="">
+        <item name="android:background">@drawable/bg_ds_card</item>
+    </style>
+
+    <!-- 메인 버튼: 파스텔 + on-primary 글자 -->
+    <style name="DS.Button.Primary" parent="Widget.Material3.Button.UnelevatedButton">
+        <item name="android:minHeight">52dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="backgroundTint">@color/ds_btn_primary_bg</item>
+        <item name="android:textColor">@color/ds_btn_primary_text</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">@font/pretendard_semibold</item>
+        <item name="android:letterSpacing">-0.02</item>
+    </style>
+
+    <!-- 보조 버튼: primary-container -->
+    <style name="DS.Button.Tonal" parent="DS.Button.Primary">
+        <item name="backgroundTint">@color/ds_primary_container</item>
+        <item name="android:textColor">@color/ds_primary_deep</item>
+    </style>
+
+    <!-- 진한 버튼: on-primary(거의 검정) 배경 + 흰 글자 -->
+    <style name="DS.Button.Dark" parent="DS.Button.Primary">
+        <item name="backgroundTint">@color/ds_text_primary</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="iconTint">@color/white</item>
+    </style>
+
+    <!-- 필터 칩 (선택: 진한 배경 / 미선택: 흰 배경+테두리) -->
+    <style name="DS.Chip.Filter" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/ds_chip_bg</item>
+        <item name="chipStrokeColor">@color/ds_chip_stroke</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="android:textColor">@color/ds_chip_text</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">@font/pretendard_medium</item>
+        <item name="chipMinHeight">36dp</item>
+        <item name="chipCornerRadius">18dp</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="chipIconVisible">false</item>
+        <item name="chipStartPadding">6dp</item>
+        <item name="chipEndPadding">6dp</item>
+        <item name="ensureMinTouchTargetSize">false</item>
+    </style>
+
+    <!-- 작은 태그 (교내/교외/카테고리/D-day) -->
+    <style name="DS.Tag" parent="DS.Text.CaptionStrong">
+        <item name="android:paddingStart">6dp</item>
+        <item name="android:paddingEnd">6dp</item>
+        <item name="android:paddingTop">3dp</item>
+        <item name="android:paddingBottom">3dp</item>
+        <item name="android:background">@drawable/bg_ds_tag</item>
+    </style>
+
+    <!-- 진행률 바 -->
+    <style name="DS.Progress" parent="Widget.Material3.LinearProgressIndicator">
+        <item name="trackThickness">8dp</item>
+        <item name="trackCornerRadius">4dp</item>
+        <item name="indicatorColor">@color/ds_primary_deep</item>
+        <item name="trackColor">@color/ds_surface_variant</item>
+        <item name="trackStopIndicatorSize">0dp</item>
+        <item name="indicatorTrackGapSize">0dp</item>
+    </style>
+    <style name="DS.Progress.Small">
+        <item name="trackThickness">6dp</item>
+        <item name="trackCornerRadius">3dp</item>
+        <item name="indicatorColor">@color/ds_primary</item>
+    </style>
+</resources>

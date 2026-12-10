@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 홈 오늘 수업 한 줄 (Figma NEW2 / 홈) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="12dp">
+
+    <TextView
+        android:id="@+id/tv_time"
+        style="@style/DS.Text.Body1"
+        android:layout_width="56dp"
+        android:layout_height="wrap_content"
+        android:textColor="@color/ds_text_tertiary"
+        android:text="09:00" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_name"
+            style="@style/DS.Text.Body1Strong"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/tv_room"
+            style="@style/DS.Text.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tv_now"
+        style="@style/DS.Tag"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:backgroundTint="@color/ds_primary_container"
+        android:text="수업 중"
+        android:textColor="@color/ds_primary_deep"
+        android:visibility="gone" />
+</LinearLayout>

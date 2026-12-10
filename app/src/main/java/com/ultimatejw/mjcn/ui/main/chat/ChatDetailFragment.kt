@@ -69,6 +69,9 @@ class ChatDetailFragment : Fragment() {
 
     private fun setupMessageList() {
         messageAdapter = ChatMessageAdapter().also {
+            it.onRetry = { question ->
+                if (viewModel.uiState.value?.isSending != true) viewModel.sendMessage(question)
+            }
             it.onSuggestionClick = { suggestion ->
                 binding.etMessage.setText(suggestion)
                 binding.etMessage.setSelection(suggestion.length)
@@ -130,42 +133,9 @@ class ChatDetailFragment : Fragment() {
         }
     }
 
-    private fun animateForKeyboard(keyboardVisible: Boolean) {
-        val card = binding.cardInput
-        val inputLayout = binding.layoutInput
-        val density = resources.displayMetrics.density
-
-        inputLayout.setPadding(
-            inputLayout.paddingLeft,
-            inputLayout.paddingTop,
-            inputLayout.paddingRight,
-            if (keyboardVisible) 0 else (20 * density).toInt()
-        )
-
-        val startPaddingH = inputLayout.paddingLeft.toFloat()
-        val endPaddingH = if (keyboardVisible) 0f else 16 * density
-        val startElevation = card.cardElevation
-        val endElevation = 10 * density
-        val bounds = RectF(0f, 0f, card.width.toFloat(), card.height.toFloat())
-        val startRadius = card.shapeAppearanceModel.topLeftCornerSize.getCornerSize(bounds)
-        val endRadius = if (keyboardVisible) 0f else 28 * density
-
-        keyboardAnimator?.cancel()
-        keyboardAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 200
-            interpolator = DecelerateInterpolator()
-            addUpdateListener { anim ->
-                val f = anim.animatedFraction
-                val h = lerp(startPaddingH, endPaddingH, f).toInt()
-                inputLayout.setPadding(h, inputLayout.paddingTop, h, inputLayout.paddingBottom)
-                card.cardElevation = lerp(startElevation, endElevation, f)
-                card.shapeAppearanceModel = card.shapeAppearanceModel.toBuilder()
-                    .setAllCornerSizes(AbsoluteCornerSize(lerp(startRadius, endRadius, f)))
-                    .build()
-            }
-            start()
-        }
-    }
+    /** 새 디자인은 플랫한 입력창이라 키보드 표시 여부와 관계없이 모양 유지 (패딩은 insets 로 처리) */
+    @Suppress("UNUSED_PARAMETER")
+    private fun animateForKeyboard(keyboardVisible: Boolean) = Unit
 
     private fun lerp(start: Float, end: Float, fraction: Float) = start + (end - start) * fraction
 

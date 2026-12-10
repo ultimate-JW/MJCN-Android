@@ -220,7 +220,7 @@
                 android:layout_marginTop="16dp"
                 android:layout_marginStart="4dp"
                 android:text="@string/signup"
-                android:textColor="#111111"
+                android:textColor="@color/ds_text_primary"
                 android:textSize="14sp"
                 android:textStyle="bold"
                 app:layout_constraintTop_toBottomOf="@id/btn_kakao_login"

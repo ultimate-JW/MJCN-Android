@@ -7,7 +7,6 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.NavHostFragment
-import androidx.navigation.ui.NavigationUI
 import androidx.navigation.ui.setupWithNavController
 import com.ultimatejw.mjcn.R
 import com.ultimatejw.mjcn.databinding.ActivityMainBinding
@@ -32,14 +31,6 @@ class MainActivity : AppCompatActivity() {
 
         binding.bottomNav.setupWithNavController(navController)
 
-        // 탭 전환 시 설정 화면이 백스택에 남지 않도록 먼저 pop
-        binding.bottomNav.setOnItemSelectedListener { item ->
-            if (navController.currentDestination?.id == R.id.settingsFragment) {
-                navController.popBackStack()
-            }
-            NavigationUI.onNavDestinationSelected(item, navController)
-        }
-
         lifecycleScope.launch {
             viewModel.sessionExpiredFlow.collect {
                 // 토큰만이 아니라 로그인 플래그·로컬 사용자까지 정리해야 다음 실행 때 메인→401→로그인 튕김이 없음
@@ -51,26 +42,14 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        // 하단 탭은 탭 루트 화면에서만 표시
+        val tabRoots = setOf(
+            R.id.homeFragment, R.id.newsFragment, R.id.chatFragment, R.id.myStudyFragment,
+        )
         navController.addOnDestinationChangedListener { _, destination, _ ->
-            when (destination.id) {
-                R.id.themeDetailFragment,
-                R.id.chatDetailFragment,
-                R.id.noticeDetailFragment,
-                R.id.noticeBookmarkFragment,
-                R.id.infoBookmarkFragment -> {
-                    binding.bottomNav.visibility = View.GONE
-                    binding.bottomNav.menu.setGroupCheckable(0, true, true)
-                }
-                R.id.settingsFragment -> {
-                    binding.bottomNav.visibility = View.VISIBLE
-                    // 설정 화면에서는 하단 탭 포커스 해제
-                    binding.bottomNav.menu.setGroupCheckable(0, false, true)
-                }
-                else -> {
-                    binding.bottomNav.visibility = View.VISIBLE
-                    binding.bottomNav.menu.setGroupCheckable(0, true, true)
-                }
-            }
+            val show = destination.id in tabRoots
+            binding.bottomNav.visibility = if (show) View.VISIBLE else View.GONE
+            binding.navDivider.visibility = binding.bottomNav.visibility
         }
     }
 }

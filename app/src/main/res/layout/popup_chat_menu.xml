@@ -59,7 +59,7 @@
                     android:layout_height="18dp"
                     android:src="@drawable/ic_grabage_can"
                     android:contentDescription="@null"
-                    app:tint="#FF0004" />
+                    app:tint="@color/ds_error" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -68,7 +68,7 @@
                     android:text="삭제"
                     android:textSize="16sp"
                     android:fontFamily="@font/pretendard_regular"
-                    android:textColor="#FF0004" />
+                    android:textColor="@color/ds_error" />
 
             </LinearLayout>
 

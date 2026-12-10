@@ -43,4 +43,21 @@ object DemoData {
     /** 학년도: 1~2월은 직전 해 2학기에 속하므로 전년도 */
     fun academicYear(today: LocalDate = LocalDate.now()): Int =
         if (today.monthValue <= 2) today.year - 1 else today.year
+
+    /**
+     * 졸업요건 기준 학점 (학교 졸업요건 API 없음 — 명지대 공대 기준 대략값).
+     * 순서 = 화면 표시 순서. 합계 130.
+     */
+    val GRADUATION_REQUIREMENTS: List<Pair<String, Int>> = listOf(
+        "전공필수" to 24,
+        "전공선택" to 39,
+        "기초교양" to 18,
+        "균형교양" to 12,
+        "일반선택" to 37,
+    )
+
+    /** 수강이력이 하나도 없을 때(데모 계정 등) 표시할 이수 학점 */
+    val GRADUATION_DEMO_EARNED: Map<String, Int> = mapOf(
+        "전공필수" to 18, "전공선택" to 30, "기초교양" to 18, "균형교양" to 9, "일반선택" to 38,
+    )
 }

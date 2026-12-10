@@ -219,7 +219,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/pretendard_medium"
                     android:text="총 238건"
-                    android:textColor="#1A1A1A"
+                    android:textColor="@color/ds_text_primary"
                     android:textSize="14sp" />
 
                 <androidx.recyclerview.widget.RecyclerView

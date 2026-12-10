@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AI 추천 질문 한 줄 -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/DS.Text.Label"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:background="@drawable/bg_ds_suggestion"
+    android:drawableEnd="@drawable/ic_ms_arrow_forward"
+    android:drawableTint="@color/ds_primary_deep"
+    android:gravity="center_vertical"
+    android:minHeight="44dp"
+    android:paddingStart="14dp"
+    android:paddingEnd="12dp"
+    android:textColor="@color/ds_primary_deep" />

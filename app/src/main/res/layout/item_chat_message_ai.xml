@@ -1,47 +1,128 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- AI 답변 (Figma B02): 아바타 + 본문 + 참고한 소식 + 추가 질문 + 액션 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:paddingTop="6dp"
-    android:paddingBottom="6dp">
+    android:orientation="horizontal"
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp">
+
+    <FrameLayout
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:background="@drawable/bg_ds_circle_container"
+        android:backgroundTint="@color/ds_primary">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_ms_smart_toy_filled"
+            app:tint="@color/ds_on_primary" />
+    </FrameLayout>
 
     <LinearLayout
-        android:id="@+id/container_content"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:layout_marginTop="4dp" />
-
-    <LinearLayout
-        android:id="@+id/container_suggestions"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:background="@drawable/bg_ai_suggestion_section"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:paddingTop="14dp"
-        android:paddingBottom="14dp"
-        android:layout_marginTop="8dp"
-        android:visibility="gone">
-
-        <TextView
-            android:id="@+id/tv_suggestions_title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="추가로 물을 수 있어요"
-            android:textSize="13sp"
-            android:fontFamily="@font/pretendard_semibold"
-            android:textColor="@color/primary" />
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
 
         <LinearLayout
-            android:id="@+id/container_suggestion_items"
+            android:id="@+id/container_content"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <!-- 참고한 소식 -->
+        <LinearLayout
+            android:id="@+id/container_refs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
             android:orientation="vertical"
-            android:layout_marginTop="10dp" />
+            android:visibility="gone">
 
+            <TextView
+                android:id="@+id/tv_refs_title"
+                style="@style/DS.Text.CaptionStrong"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/ds_text_tertiary"
+                android:text="참고한 소식" />
+
+            <LinearLayout
+                android:id="@+id/container_ref_items"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+
+        <!-- 추가 질문 -->
+        <LinearLayout
+            android:id="@+id/container_suggestions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tv_suggestions_title"
+                style="@style/DS.Text.CaptionStrong"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="추가로 물을 수 있어요"
+                android:textColor="@color/ds_text_tertiary" />
+
+            <LinearLayout
+                android:id="@+id/container_suggestion_items"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+
+        <!-- 액션 -->
+        <LinearLayout
+            android:id="@+id/layout_actions"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="-8dp"
+            android:layout_marginTop="8dp">
+
+            <ImageButton
+                android:id="@+id/btn_copy"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="복사"
+                android:padding="10dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_ms_content_copy"
+                app:tint="@color/ds_text_tertiary" />
+
+            <ImageButton
+                android:id="@+id/btn_like"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="좋아요"
+                android:padding="10dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_ms_thumb_up"
+                app:tint="@color/ds_text_tertiary" />
+
+            <ImageButton
+                android:id="@+id/btn_retry"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="다시 답변"
+                android:padding="10dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_ms_refresh"
+                app:tint="@color/ds_text_tertiary" />
+        </LinearLayout>
     </LinearLayout>
-
 </LinearLayout>

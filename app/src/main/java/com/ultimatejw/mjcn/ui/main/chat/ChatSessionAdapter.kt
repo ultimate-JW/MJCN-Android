@@ -7,6 +7,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.ultimatejw.mjcn.databinding.ItemChatSessionBinding
 import com.ultimatejw.mjcn.domain.model.ChatSession
+import com.ultimatejw.mjcn.utils.toRelativeTime
 
 class ChatSessionAdapter(
     private val onClick: (ChatSession) -> Unit
@@ -18,6 +19,7 @@ class ChatSessionAdapter(
         fun bind(session: ChatSession) {
             binding.tvTitle.text = session.title
             binding.tvLastMessage.text = session.lastMessage
+            binding.tvTime.text = session.updatedAt.toRelativeTime()
             binding.root.setOnClickListener { onClick(session) }
         }
     }

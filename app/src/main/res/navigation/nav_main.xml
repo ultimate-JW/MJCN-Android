@@ -37,6 +37,13 @@
             app:popEnterAnim="@anim/stay"
             app:popExitAnim="@anim/slide_out_right" />
         <action
+            android:id="@+id/action_home_to_graduation"
+            app:destination="@id/graduationFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/stay"
+            app:popEnterAnim="@anim/stay"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
             android:id="@+id/action_home_to_themeDetail"
             app:destination="@id/themeDetailFragment"
             app:enterAnim="@anim/slide_in_right"
@@ -293,6 +300,88 @@
             android:name="infoEndDate"
             app:argType="string"
             android:defaultValue="" />
+    </fragment>
+
+    <!-- ===== 2026-12 리디자인 탭: 소식 · 내 학업 ===== -->
+    <fragment
+        android:id="@+id/newsFragment"
+        android:name="com.ultimatejw.mjcn.ui.main.news.NewsFragment"
+        android:label="NewsFragment">
+        <action
+            android:id="@+id/action_news_to_noticeDetail"
+            app:destination="@id/noticeDetailFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/stay"
+            app:popEnterAnim="@anim/stay"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_news_to_infoDetail"
+            app:destination="@id/infoDetailFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/stay"
+            app:popEnterAnim="@anim/stay"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_news_to_bookmarks"
+            app:destination="@id/noticeBookmarkFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/stay"
+            app:popEnterAnim="@anim/stay"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/myStudyFragment"
+        android:name="com.ultimatejw.mjcn.ui.main.study.MyStudyFragment"
+        android:label="MyStudyFragment">
+        <action
+            android:id="@+id/action_myStudy_to_settings"
+            app:destination="@id/settingsFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/stay"
+            app:popEnterAnim="@anim/stay"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_myStudy_to_graduation"
+            app:destination="@id/graduationFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/stay"
+            app:popEnterAnim="@anim/stay"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_myStudy_to_profileEditCurrentCourse"
+            app:destination="@id/profileEditCurrentCourseFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/stay"
+            app:popEnterAnim="@anim/stay"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_myStudy_to_profileEditCourse"
+            app:destination="@id/profileEditCourseFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/stay"
+            app:popEnterAnim="@anim/stay"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_myStudy_to_themeDetail"
+            app:destination="@id/themeDetailFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/stay"
+            app:popEnterAnim="@anim/stay"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/graduationFragment"
+        android:name="com.ultimatejw.mjcn.ui.main.study.GraduationFragment"
+        android:label="GraduationFragment">
+        <action
+            android:id="@+id/action_graduation_to_chatDetail"
+            app:destination="@id/chatDetailFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/stay"
+            app:popEnterAnim="@anim/stay"
+            app:popExitAnim="@anim/slide_out_right" />
     </fragment>
 
 </navigation>

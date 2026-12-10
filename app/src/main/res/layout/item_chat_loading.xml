@@ -1,16 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- AI 답변 생성 중: 아바타 + 점 애니메이션 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:gravity="center"
-    android:paddingVertical="16dp">
+    android:gravity="center_vertical"
+    android:paddingVertical="10dp">
+
+    <FrameLayout
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:background="@drawable/bg_ds_circle_container"
+        android:backgroundTint="@color/ds_primary">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_ms_smart_toy_filled"
+            app:tint="@color/ds_on_primary" />
+    </FrameLayout>
 
     <com.airbnb.lottie.LottieAnimationView
-        android:layout_width="200dp"
-        android:layout_height="200dp"
-        app:lottie_fileName="chat_loading.json"
+        android:layout_width="72dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="6dp"
+        android:scaleType="centerCrop"
         app:lottie_autoPlay="true"
+        app:lottie_fileName="chat_loading.json"
         app:lottie_loop="true" />
 
+    <TextView
+        style="@style/DS.Text.Caption"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="답변을 준비하고 있어요" />
 </LinearLayout>

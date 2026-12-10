@@ -6,7 +6,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:background="@color/background">
+        android:background="@color/ds_background">
 
         <androidx.fragment.app.FragmentContainerView
             android:id="@+id/nav_host_main"
@@ -28,16 +28,17 @@
             android:textSize="11sp" />
         -->
 
-<com.google.android.material.bottomnavigation.BottomNavigationView
+<View
+            android:id="@+id/nav_divider"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/ds_divider" />
+
+        <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/bottom_nav"
+            style="@style/Widget.MJCN.BottomNav"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/background"
-            app:itemIconTint="@color/nav_selector"
-            app:itemTextColor="@color/nav_selector"
-            app:itemTextAppearanceActive="@style/TextAppearance.MJCN.BottomNav.Active"
-            app:itemTextAppearanceInactive="@style/TextAppearance.MJCN.BottomNav.Inactive"
-            app:labelVisibilityMode="labeled"
             app:menu="@menu/bottom_nav_menu" />
 
     </LinearLayout>

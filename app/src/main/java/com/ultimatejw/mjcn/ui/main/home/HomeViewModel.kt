@@ -38,6 +38,8 @@ data class HomeUiState(
     val newInfoCount: Int = 0,
     val semesterEndDday: String = DemoData.semesterEndDday(),
     val gradProgress: String = "${DemoData.GRADUATION_PROGRESS_PERCENT}%",
+    /** 졸업요건 요약 (내 학업 탭과 동일 계산) */
+    val study: com.ultimatejw.mjcn.ui.main.study.StudySummary? = null,
 )
 
 @HiltViewModel
@@ -49,6 +51,7 @@ class HomeViewModel @Inject constructor(
     private val observeNoticeBookmarks: ObserveNoticeBookmarksUseCase,
     private val observeInfoBookmarks: ObserveInfoBookmarksUseCase,
     private val themeRepository: ThemeRepository,
+    private val studyDataLoader: com.ultimatejw.mjcn.ui.main.study.StudyDataLoader,
 ) : ViewModel() {
 
     private var rawNoticeList: List<Notice> = emptyList()
@@ -71,7 +74,14 @@ class HomeViewModel @Inject constructor(
     fun refresh() {
         reloadUser()
         loadDashboard()
-        loadThemes()
+        loadStudy()
+    }
+
+    private fun loadStudy() {
+        viewModelScope.launch {
+            val major = observeCurrentUser().first()?.major
+            studyDataLoader.load(major).onSuccess { _uiState.value = _uiState.value!!.copy(study = it) }
+        }
     }
 
     fun reloadUser() {

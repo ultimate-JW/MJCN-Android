@@ -1,23 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 2026-12 리디자인: 홈 · 소식 · AI 채팅 · 내 학업 (Material Symbols Rounded, 선택 시 채운 아이콘) -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/homeFragment"
-        android:icon="@drawable/ic_home"
+        android:icon="@drawable/ic_nav_home_sel"
         android:title="@string/nav_home" />
     <item
-        android:id="@+id/themeFragment"
-        android:icon="@drawable/ic_theme"
-        android:title="@string/nav_theme" />
+        android:id="@+id/newsFragment"
+        android:icon="@drawable/ic_nav_news_sel"
+        android:title="@string/nav_news" />
     <item
         android:id="@+id/chatFragment"
-        android:icon="@drawable/ic_ai_chat"
+        android:icon="@drawable/ic_nav_ai_sel"
         android:title="@string/nav_chat" />
     <item
-        android:id="@+id/noticeFragment"
-        android:icon="@drawable/ic_notice"
-        android:title="@string/nav_notice" />
-    <item
-        android:id="@+id/infoFragment"
-        android:icon="@drawable/ic_info"
-        android:title="@string/nav_info" />
+        android:id="@+id/myStudyFragment"
+        android:icon="@drawable/ic_nav_study_sel"
+        android:title="@string/nav_study" />
 </menu>
