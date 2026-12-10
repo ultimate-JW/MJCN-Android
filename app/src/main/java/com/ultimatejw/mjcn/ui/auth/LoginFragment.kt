@@ -115,8 +115,21 @@ class LoginFragment : Fragment() {
             findNavController().navigate(R.id.action_login_to_signup)
         }
 
+        // 비밀번호 재설정 후 돌아오면 이메일 채우고 비밀번호 칸으로
+        findNavController().currentBackStackEntry?.savedStateHandle
+            ?.getLiveData<String>(com.ultimatejw.mjcn.ui.auth.password.PasswordResetFragment.RESULT_EMAIL)
+            ?.observe(viewLifecycleOwner) { email ->
+                if (!email.isNullOrBlank()) {
+                    binding.etEmail.setText(email)
+                    binding.etPassword.requestFocus()
+                }
+            }
+
         binding.tvForgotPassword.setOnClickListener {
-            showToast("비밀번호 찾기 준비 중입니다.")
+            findNavController().navigate(
+                R.id.action_login_to_passwordReset,
+                androidx.core.os.bundleOf("email" to binding.etEmail.text?.toString().orEmpty())
+            )
         }
     }
 

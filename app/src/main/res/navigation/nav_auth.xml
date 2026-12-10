@@ -11,6 +11,9 @@
         <action
             android:id="@+id/action_login_to_signup"
             app:destination="@id/signUpIdPwFragment" />
+        <action
+            android:id="@+id/action_login_to_passwordReset"
+            app:destination="@id/passwordResetFragment" />
         <!-- 로그인 후 온보딩 미완료 상태에서 멈춘 지점으로 직접 이동.
              popUpTo로 로그인 화면을 백스택에서 제거해 뒤로가기로 돌아오지 못하게 한다. -->
         <action
@@ -43,6 +46,11 @@
             android:id="@+id/action_signUpIdPw_to_signUpEmailVerify"
             app:destination="@id/signUpEmailVerifyFragment" />
     </fragment>
+
+    <fragment
+        android:id="@+id/passwordResetFragment"
+        android:name="com.ultimatejw.mjcn.ui.auth.password.PasswordResetFragment"
+        android:label="PasswordResetFragment" />
 
     <fragment
         android:id="@+id/signUpEmailVerifyFragment"

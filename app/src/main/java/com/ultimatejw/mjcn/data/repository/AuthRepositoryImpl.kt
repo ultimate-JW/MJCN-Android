@@ -4,6 +4,11 @@ import com.ultimatejw.mjcn.data.model.runCatchingCancellable
 import com.ultimatejw.mjcn.data.local.TokenStore
 import com.ultimatejw.mjcn.data.remote.AuthApiService
 import com.ultimatejw.mjcn.data.remote.dto.auth.LoginRequest
+import com.ultimatejw.mjcn.data.remote.dto.auth.LogoutRequest
+import com.ultimatejw.mjcn.data.remote.dto.auth.PasswordResetConfirmRequest
+import com.ultimatejw.mjcn.data.remote.dto.auth.PasswordResetRequest
+import com.ultimatejw.mjcn.data.remote.dto.auth.PasswordResetVerifyRequest
+import com.ultimatejw.mjcn.data.remote.dto.auth.WithdrawRequest
 import com.ultimatejw.mjcn.data.remote.dto.auth.ResendVerificationRequest
 import com.ultimatejw.mjcn.data.remote.dto.auth.SignupRequest
 import com.ultimatejw.mjcn.data.remote.dto.auth.VerifyEmailRequest
@@ -62,6 +67,28 @@ class AuthRepositoryImpl @Inject constructor(
         userRepository.markLoggedIn()
     }
 
+    override suspend fun logoutRemote(): Result<Unit> = runCatchingCancellable {
+        val refresh = tokenStore.currentRefreshToken() ?: return@runCatchingCancellable
+        authApiService.logout(LogoutRequest(refresh)).requireSuccess()
+    }
+
+    override suspend fun withdraw(password: String): Result<Unit> = runCatchingCancellable {
+        authApiService.withdraw(WithdrawRequest(password)).requireSuccess()
+    }
+
+    override suspend fun requestPasswordReset(email: String): Result<Unit> = runCatchingCancellable {
+        authApiService.requestPasswordReset(PasswordResetRequest(email)).requireSuccess()
+    }
+
+    override suspend fun verifyPasswordReset(email: String, code: String): Result<Unit> = runCatchingCancellable {
+        authApiService.verifyPasswordReset(PasswordResetVerifyRequest(email, code)).requireSuccess()
+    }
+
+    override suspend fun confirmPasswordReset(email: String, code: String, newPassword: String): Result<Unit> =
+        runCatchingCancellable {
+            authApiService.confirmPasswordReset(PasswordResetConfirmRequest(email, code, newPassword)).requireSuccess()
+        }
+
     private fun Response<Unit>.requireSuccess() {
         if (!isSuccessful) {
             val errorBody = errorBody()?.string().orEmpty()
@@ -74,3 +101,26 @@ class AuthApiException(
     val code: Int,
     val errorBody: String
 ) : RuntimeException("Auth API failed: HTTP $code, body=$errorBody")
+
+/**
+ * 서버 오류 본문에서 사용자에게 보여줄 문장을 꺼낸다.
+ * DRF 형식: {"detail": "..."} 또는 {"field": ["...", ...]} / 429 는 요청 과다 안내.
+ */
+fun Throwable.toUserMessage(fallback: String): String {
+    if (this !is AuthApiException) return "네트워크 연결을 확인해 주세요."
+    if (code == 429) return "요청이 너무 많아요. 잠시 후 다시 시도해 주세요."
+    return try {
+        val json = com.google.gson.JsonParser.parseString(errorBody).asJsonObject
+        json.get("detail")?.takeIf { it.isJsonPrimitive }?.asString
+            ?: json.entrySet().firstNotNullOfOrNull { (_, v) ->
+                when {
+                    v.isJsonArray && v.asJsonArray.size() > 0 -> v.asJsonArray[0].asString
+                    v.isJsonPrimitive -> v.asString
+                    else -> null
+                }
+            }
+            ?: fallback
+    } catch (e: Exception) {
+        fallback
+    }
+}

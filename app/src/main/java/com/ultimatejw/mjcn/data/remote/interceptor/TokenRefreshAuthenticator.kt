@@ -33,6 +33,13 @@ class TokenRefreshAuthenticator @Inject constructor(
         // refresh 엔드포인트 자체가 401이면 무한 루프 방지
         if (response.request.url.encodedPath.contains("token/refresh")) return null
 
+        // 토큰 문제가 아닌 401 (예: 탈퇴 시 비밀번호 불일치, 로그인 실패)은 갱신하지 않고 그대로 호출부에 전달.
+        // DRF 인증 실패 응답에만 WWW-Authenticate 헤더가 붙는다.
+        if (response.header("WWW-Authenticate") == null) return null
+
+        // 갱신한 토큰으로 재시도했는데 또 401 이면 더 시도하지 않음 (OkHttp 20회 재시도 루프 방지)
+        if (response.priorResponse?.code == 401) return null
+
         synchronized(this) {
             val currentToken = tokenStore.currentAccessToken()
             val failedToken = response.request.header("Authorization")

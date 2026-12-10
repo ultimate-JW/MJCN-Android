@@ -1,5 +1,8 @@
 package com.ultimatejw.mjcn.ui.main.settings
 
+import com.ultimatejw.mjcn.data.repository.toUserMessage
+import com.ultimatejw.mjcn.ui.common.LoadingDialog
+import android.widget.Toast
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -50,6 +53,7 @@ class SettingsFragment : Fragment() {
         b.itemCurrentCourse.setOnClickListener { nav.navigate(R.id.action_settings_to_profileEditCurrentCourse) }
         b.itemBookmarks.setOnClickListener { nav.navigate(R.id.action_settings_to_noticeBookmark) }
         b.tvLogout.setOnClickListener { confirmLogout() }
+        b.tvWithdraw.setOnClickListener { confirmWithdraw() }
 
         setupSwitch(b.switchAll.root, "전체 알림", viewModel::toggleAll)
         setupSwitch(b.switchContest.root, "북마크 마감 알림", viewModel::toggleContest)
@@ -93,6 +97,49 @@ class SettingsFragment : Fragment() {
                 }
             }
             .show()
+    }
+
+    /** 비밀번호 재확인 → DELETE accounts/withdraw/. 비밀번호가 틀리면 창을 닫지 않고 오류 표시 */
+    private fun confirmWithdraw() {
+        val d = com.ultimatejw.mjcn.databinding.DialogWithdrawBinding.inflate(layoutInflater)
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle("정말 탈퇴할까요?")
+            .setView(d.root)
+            .setNegativeButton("취소", null)
+            .setPositiveButton("탈퇴", null)
+            .create()
+        dialog.setOnShowListener {
+            val btn = dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
+            btn.setTextColor(requireContext().getColor(R.color.ds_error))
+            btn.setOnClickListener {
+                val pw = d.etPassword.text.toString()
+                if (pw.isBlank()) {
+                    d.tvError.text = "비밀번호를 입력해 주세요."
+                    d.tvError.visibility = View.VISIBLE
+                    return@setOnClickListener
+                }
+                btn.isEnabled = false
+                d.tvError.visibility = View.GONE
+                viewLifecycleOwner.lifecycleScope.launch {
+                    LoadingDialog.show(childFragmentManager)
+                    val result = mainViewModel.withdraw(pw)
+                    LoadingDialog.hide(childFragmentManager)
+                    result.onSuccess {
+                        dialog.dismiss()
+                        Toast.makeText(requireContext(), "탈퇴가 완료되었어요.", Toast.LENGTH_SHORT).show()
+                        startActivity(Intent(requireContext(), AuthActivity::class.java).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                        })
+                        requireActivity().finish()
+                    }.onFailure { e ->
+                        btn.isEnabled = true
+                        d.tvError.text = e.toUserMessage("탈퇴하지 못했어요. 잠시 후 다시 시도해 주세요.")
+                        d.tvError.visibility = View.VISIBLE
+                    }
+                }
+            }
+        }
+        dialog.show()
     }
 
     override fun onDestroyView() {

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 회원 탈퇴 확인: 비밀번호 재입력 (서버가 비밀번호를 다시 확인) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="24dp"
+    android:paddingTop="4dp">
+
+    <TextView
+        style="@style/DS.Text.Body2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:lineSpacingExtra="3dp"
+        android:text="탈퇴하면 프로필, 수강이력, 관심 분야, 채팅 기록이 모두 삭제되고 되돌릴 수 없어요.\n계속하려면 비밀번호를 입력해 주세요."
+        android:textColor="@color/ds_text_secondary" />
+
+    <EditText
+        android:id="@+id/et_password"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_input_field"
+        android:fontFamily="@font/pretendard_regular"
+        android:hint="비밀번호"
+        android:importantForAutofill="no"
+        android:inputType="textPassword"
+        android:paddingHorizontal="16dp"
+        android:textColor="@color/ds_text_primary"
+        android:textColorHint="@color/ds_text_tertiary"
+        android:textSize="16sp" />
+
+    <TextView
+        android:id="@+id/tv_error"
+        style="@style/DS.Text.Caption"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:textColor="@color/ds_error"
+        android:visibility="gone" />
+</LinearLayout>
