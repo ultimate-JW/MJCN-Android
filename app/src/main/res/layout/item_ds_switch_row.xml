@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.materialswitch.MaterialSwitch xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/DS.Switch"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:fontFamily="@font/pretendard_regular"
+    android:minHeight="54dp"
+    android:paddingStart="16dp"
+    android:paddingEnd="12dp"
+    android:textColor="@color/ds_text_primary"
+    android:textSize="16sp" />

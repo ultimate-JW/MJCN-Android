@@ -58,14 +58,14 @@
         android:label="SettingsFragment">
         <action
             android:id="@+id/action_settings_to_noticeBookmark"
-            app:destination="@id/noticeBookmarkFragment"
+            app:destination="@id/bookmarksFragment"
             app:enterAnim="@anim/slide_in_right"
             app:exitAnim="@anim/stay"
             app:popEnterAnim="@anim/stay"
             app:popExitAnim="@anim/slide_out_right" />
         <action
             android:id="@+id/action_settings_to_infoBookmark"
-            app:destination="@id/infoBookmarkFragment"
+            app:destination="@id/bookmarksFragment"
             app:enterAnim="@anim/slide_in_right"
             app:exitAnim="@anim/stay"
             app:popEnterAnim="@anim/stay"
@@ -253,6 +253,13 @@
             android:name="noticeSummary"
             app:argType="string"
             android:defaultValue="" />
+            <action
+            android:id="@+id/action_noticeDetail_to_chatDetail"
+            app:destination="@id/chatDetailFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/stay"
+            app:popEnterAnim="@anim/stay"
+            app:popExitAnim="@anim/slide_out_right" />
     </fragment>
 
     <fragment
@@ -300,6 +307,13 @@
             android:name="infoEndDate"
             app:argType="string"
             android:defaultValue="" />
+            <action
+            android:id="@+id/action_infoDetail_to_chatDetail"
+            app:destination="@id/chatDetailFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/stay"
+            app:popEnterAnim="@anim/stay"
+            app:popExitAnim="@anim/slide_out_right" />
     </fragment>
 
     <!-- ===== 2026-12 리디자인 탭: 소식 · 내 학업 ===== -->
@@ -323,7 +337,7 @@
             app:popExitAnim="@anim/slide_out_right" />
         <action
             android:id="@+id/action_news_to_bookmarks"
-            app:destination="@id/noticeBookmarkFragment"
+            app:destination="@id/bookmarksFragment"
             app:enterAnim="@anim/slide_in_right"
             app:exitAnim="@anim/stay"
             app:popEnterAnim="@anim/stay"
@@ -378,6 +392,26 @@
         <action
             android:id="@+id/action_graduation_to_chatDetail"
             app:destination="@id/chatDetailFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/stay"
+            app:popEnterAnim="@anim/stay"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/bookmarksFragment"
+        android:name="com.ultimatejw.mjcn.ui.main.news.BookmarksFragment"
+        android:label="BookmarksFragment">
+        <action
+            android:id="@+id/action_bookmarks_to_noticeDetail"
+            app:destination="@id/noticeDetailFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/stay"
+            app:popEnterAnim="@anim/stay"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_bookmarks_to_infoDetail"
+            app:destination="@id/infoDetailFragment"
             app:enterAnim="@anim/slide_in_right"
             app:exitAnim="@anim/stay"
             app:popEnterAnim="@anim/stay"

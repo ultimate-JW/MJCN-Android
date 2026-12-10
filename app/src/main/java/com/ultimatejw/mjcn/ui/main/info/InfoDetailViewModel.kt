@@ -10,12 +10,16 @@ import com.ultimatejw.mjcn.domain.model.Info
 import com.ultimatejw.mjcn.domain.repository.HomeRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.map
+import androidx.lifecycle.asLiveData
 import javax.inject.Inject
 
 @HiltViewModel
 class InfoDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    private val repository: HomeRepository
+    private val repository: HomeRepository,
+    observeBookmarks: com.ultimatejw.mjcn.domain.usecase.bookmark.ObserveInfoBookmarksUseCase,
+    private val toggleBookmarkUseCase: com.ultimatejw.mjcn.domain.usecase.bookmark.ToggleInfoBookmarkUseCase,
 ) : ViewModel() {
 
     private val infoId: String = savedStateHandle.get<String>("infoId").orEmpty()
@@ -25,6 +29,13 @@ class InfoDetailViewModel @Inject constructor(
 
     private val _isLoading = MutableLiveData(false)
     val isLoading: LiveData<Boolean> = _isLoading
+
+    /** 현재 항목이 로컬 북마크에 있는지 */
+    val isBookmarked: LiveData<Boolean> = observeBookmarks().map { list -> list.any { it.id == infoId } }.asLiveData()
+
+    fun toggleBookmark(item: Info) {
+        viewModelScope.launch { toggleBookmarkUseCase(item) }
+    }
 
     init {
         if (infoId.isNotBlank()) loadDetail()

@@ -134,4 +134,45 @@
         <item name="trackCornerRadius">3dp</item>
         <item name="indicatorColor">@color/ds_primary</item>
     </style>
+
+    <!-- 스위치: 켜짐 = primary-deep 트랙 + 흰 thumb -->
+    <style name="DS.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="trackTint">@color/ds_switch_track</item>
+        <item name="thumbTint">@color/white</item>
+        <item name="trackDecorationTint">@android:color/transparent</item>
+        <item name="thumbIconTint">@android:color/transparent</item>
+    </style>
+
+    <!-- 설정 등 리스트 섹션 라벨 ("내 정보", "알림") -->
+    <style name="DS.Text.ListLabel" parent="DS.Text.CaptionStrong">
+        <item name="android:textColor">@color/ds_text_tertiary</item>
+    </style>
+
+    <!-- 설정 리스트 한 줄 -->
+    <style name="DS.ListRow" parent="DS.Text.Body1">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">54dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:drawableEnd">@drawable/ic_ds_chevron_small</item>
+        <item name="android:drawableTint">@color/ds_text_tertiary</item>
+    </style>
+
+    <!-- 외곽선 버튼 (원문 보기 등) -->
+    <style name="DS.Button.Outline" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">52dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="strokeColor">@color/ds_border</item>
+        <item name="backgroundTint">@color/ds_surface</item>
+        <item name="android:textColor">@color/ds_text_primary</item>
+        <item name="iconTint">@color/ds_text_primary</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:fontFamily">@font/pretendard_semibold</item>
+        <item name="android:letterSpacing">-0.02</item>
+    </style>
 </resources>
