@@ -41,7 +41,9 @@ class ChatViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.value = _uiState.value!!.copy(isLoading = true, error = null)
             chatRepository.getChatRooms().fold(
-                onSuccess = { sessions ->
+                onSuccess = { all ->
+                    // 제목·메시지 모두 없는 방 = 전송 실패 후 정리 못 한 빈 방 → 목록에서 숨김
+                    val sessions = all.filter { it.title.isNotBlank() || !it.lastMessage.isNullOrBlank() }
                     allSessions = sessions
                     _uiState.value = _uiState.value!!.copy(
                         totalCount = sessions.size,

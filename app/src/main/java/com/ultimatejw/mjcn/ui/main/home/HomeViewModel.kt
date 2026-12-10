@@ -75,7 +75,20 @@ class HomeViewModel @Inject constructor(
         observeBookmarks()
     }
 
+    private var lastRemoteRefresh = 0L
+
+    /**
+     * 화면 복귀(onResume)용: 30초 안에 다시 들어오면 서버 호출은 건너뛰고 로컬 사용자만 갱신.
+     * (홈 진입마다 요청 4~5개 → 탭을 빠르게 오가면 서버 사용자 제한 60회/분에 걸려 채팅 전송이 429 로 실패하던 문제)
+     */
+    fun refreshIfStale() {
+        if (android.os.SystemClock.elapsedRealtime() - lastRemoteRefresh < REFRESH_INTERVAL_MS) reloadUser()
+        else refresh()
+    }
+
+    /** 당겨서 새로고침 등 명시적 갱신: 항상 서버까지 */
     fun refresh() {
+        lastRemoteRefresh = android.os.SystemClock.elapsedRealtime()
         reloadUser()
         loadDashboard()
         loadStudy()
@@ -189,4 +202,8 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+
+    private companion object {
+        const val REFRESH_INTERVAL_MS = 30_000L
+    }
 }

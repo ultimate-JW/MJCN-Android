@@ -87,7 +87,7 @@ class HomeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        viewModel.refresh()
+        viewModel.refreshIfStale()
     }
 
     private fun render(state: HomeUiState) {

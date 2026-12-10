@@ -9,6 +9,7 @@ import com.ultimatejw.mjcn.domain.repository.ProfileRepository
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import javax.inject.Inject
+import javax.inject.Singleton
 
 data class StudyCourse(val name: String, val category: String, val credits: Int)
 
@@ -71,16 +72,25 @@ data class StudySummary(
  * 학점·졸업요건은 서버 GET /courses/status/ 가 기준 (학번·전공별 요건, 자유선택 초과 인정 포함).
  * 서버 이수현황 호출이 실패하면 프로필 수강이력으로 근사 계산한다.
  */
+@Singleton
 class StudyDataLoader @Inject constructor(
     private val profileRepository: ProfileRepository,
     private val coursesRepository: CoursesRepository,
 ) {
+    /** 과목 카탈로그(전체 228개, ~18KB)는 학기 중 바뀌지 않으므로 앱 실행당 한 번만 받는다. */
+    @Volatile private var catalog: List<CourseListDto>? = null
+
+    private suspend fun courseCatalog(): List<CourseListDto> = catalog ?: run {
+        coursesRepository.searchCourses(pageSize = 300).getOrNull()?.results.orEmpty()
+            .also { if (it.isNotEmpty()) catalog = it }
+    }
+
     suspend fun load(userMajor: String?): Result<StudySummary> = coroutineScope {
         val profileD = async { profileRepository.getProfile() }
-        val coursesD = async { coursesRepository.searchCourses(pageSize = 300) }
+        val coursesD = async { courseCatalog() }
         val statusD = async { coursesRepository.getCompletionStatus() }
         val profile = profileD.await().getOrElse { return@coroutineScope Result.failure(it) }
-        val courses = coursesD.await().getOrNull()?.results.orEmpty()
+        val courses = coursesD.await()
         val status = statusD.await().getOrNull()
         Result.success(
             if (status != null && !status.categories.isNullOrEmpty()) fromServer(status, profile, courses)
