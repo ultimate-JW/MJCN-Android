@@ -1,5 +1,6 @@
 package com.ultimatejw.mjcn.data.remote
 
+import com.ultimatejw.mjcn.data.remote.dto.course.CompletionStatusDto
 import com.ultimatejw.mjcn.data.remote.dto.course.CourseListDto
 import com.ultimatejw.mjcn.data.remote.dto.course.CourseOfferingDto
 import com.ultimatejw.mjcn.data.remote.dto.course.PaginatedDto
@@ -27,4 +28,8 @@ interface CoursesApiService {
         @Query("page") page: Int = 1,
         @Query("page_size") pageSize: Int = 50
     ): Response<PaginatedDto<CourseOfferingDto>>
+
+    /** 졸업요건 대비 이수현황 (서버가 학번·전공별 요건으로 계산) */
+    @GET("api/v1/courses/status/")
+    suspend fun getCompletionStatus(): Response<CompletionStatusDto>
 }

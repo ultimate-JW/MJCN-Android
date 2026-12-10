@@ -60,15 +60,19 @@ class GraduationFragment : Fragment() {
             .append("졸업까지 ")
             .inSpans(ForegroundColorSpan(deep), StyleSpan(android.graphics.Typeface.BOLD)) { append("${left}학점") }
             .append(" 남았어요")
-        b.tvDemoNotice.visibility = if (s.isDemo) View.VISIBLE else View.GONE
+        b.tvDemoNotice.visibility = if (s.isDemo || s.isApproximate) View.VISIBLE else View.GONE
+        if (s.isApproximate) b.tvDemoNotice.text = "서버 이수현황을 불러오지 못해 앱에서 계산한 값이에요"
+        renderOutlook(s)
 
         b.containerAreas.removeAllViews()
-        s.areas.forEach { a ->
+        (s.areas + listOfNotNull(s.chapel)).forEach { a ->
             val row = ItemGradAreaBinding.inflate(layoutInflater, b.containerAreas, true)
             row.tvName.text = a.name
             row.tvName.setTextAppearance(R.style.DS_Text_Body1Strong)
-            row.tvValue.text = "${a.earned} / ${a.required}"
+            row.tvValue.text = "${a.earned} / ${a.required}${a.unit}"
             row.progress.setProgressCompat(a.percent, false)
+            row.tvSub.visibility = if (a.sub.isNullOrBlank()) View.GONE else View.VISIBLE
+            row.tvSub.text = a.sub
             if (a.done) {
                 row.ivDone.visibility = View.VISIBLE
                 row.tvValue.setTextColor(deep)
@@ -94,9 +98,33 @@ class GraduationFragment : Fragment() {
         }
     }
 
+    private fun renderOutlook(s: StudySummary) {
+        val o = s.outlook
+        if (o == null || (o.onTrack == null && o.issues.isEmpty())) {
+            b.layoutOutlook.visibility = View.GONE
+            return
+        }
+        val ctx = requireContext()
+        b.layoutOutlook.visibility = View.VISIBLE
+        val ok = o.onTrack == true
+        b.layoutOutlook.setBackgroundResource(if (ok) R.drawable.bg_ds_card_container else R.drawable.bg_ds_card_outline)
+        b.tvOutlookTitle.setTextColor(ContextCompat.getColor(ctx, if (ok) R.color.ds_primary_deep else R.color.ds_warning))
+        val sem = o.remainingSemesters?.let { "남은 ${it}학기 안에 " } ?: ""
+        b.tvOutlookTitle.text = when (o.onTrack) {
+            true -> "${sem}졸업 학점을 채울 수 있어요"
+            false -> "${sem}졸업 학점을 채우기 어려워요"
+            null -> "졸업 전에 확인할 것"
+        }
+        b.tvOutlookBody.visibility = if (o.issues.isEmpty()) View.GONE else View.VISIBLE
+        b.tvOutlookBody.text = o.issues.joinToString("\n") { "• $it" }
+    }
+
     private fun buildQuestion(): String {
         val s = viewModel.summary.value ?: return "졸업까지 남은 학점으로 수강 계획을 세워줘."
-        val lack = s.areas.filter { !it.done }.joinToString(", ") { "${it.name} ${it.required - it.earned}학점" }
+        val lack = s.areas.filter { !it.done }.joinToString(", ") {
+            if (it.earned >= it.required) "${it.name} 필수과목 ${it.pendingCourses}개" else "${it.name} ${it.required - it.earned}학점"
+        }
+            .ifBlank { "없음" }
         return "졸업까지 ${s.required - s.earned}학점 남았어. 부족한 영역은 $lack 이야. 다음 학기 수강 계획을 추천해줘."
     }
 
