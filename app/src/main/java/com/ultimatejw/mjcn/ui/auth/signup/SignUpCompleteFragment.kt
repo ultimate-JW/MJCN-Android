@@ -6,6 +6,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
+import com.ultimatejw.mjcn.R
 import com.ultimatejw.mjcn.databinding.FragmentSignupCompleteBinding
 import com.ultimatejw.mjcn.ui.main.MainActivity
 import dagger.hilt.android.AndroidEntryPoint
@@ -15,6 +17,8 @@ import dagger.hilt.android.AndroidEntryPoint
  */
 @AndroidEntryPoint
 class SignUpCompleteFragment : Fragment() {
+
+    private val viewModel: SignUpViewModel by activityViewModels()
 
     private var _binding: FragmentSignupCompleteBinding? = null
     private val binding get() = _binding!!
@@ -30,6 +34,9 @@ class SignUpCompleteFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        viewModel.name.takeIf { it.isNotBlank() }?.let {
+            binding.tvCompleteTitle.text = getString(R.string.signup_complete_title_named, it)
+        }
         binding.btnStart.setOnClickListener {
             val intent = Intent(requireContext(), MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK

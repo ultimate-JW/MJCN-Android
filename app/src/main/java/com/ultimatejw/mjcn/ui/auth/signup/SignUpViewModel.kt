@@ -173,16 +173,20 @@ class SignUpViewModel @Inject constructor(
     }
 
     private fun CourseListDto.toCourse(): Course {
-        val meta = listOfNotNull(college, department, major).filter { it.isNotBlank() }.joinToString(" · ").ifEmpty { category }
+        val meta = listOf(category, "${credits}학점").filter { it.isNotBlank() }.joinToString(" · ")
         return Course(name = name, meta = meta, code = courseCode, category = category)
     }
 
     private fun CourseOfferingDto.toCourse(): Course {
         offeringScheduleMap[id] = schedules
-        val timePart = schedules.joinToString(" · ") { "${it.dayOfWeek} ${it.startTime.take(5)}~${it.endTime.take(5)}" }
-        val meta = listOfNotNull(professor?.takeIf { it.isNotBlank() }, timePart.takeIf { it.isNotBlank() })
+        val timePart = schedules.joinToString(", ") { sc ->
+            "${sc.dayOfWeek} ${sc.startTime.take(5)}-${sc.endTime.take(5)}" + (sc.room?.takeIf { it.isNotBlank() }?.let { " $it" } ?: "")
+        }
+        val meta = listOfNotNull(timePart.takeIf { it.isNotBlank() }, professor?.takeIf { it.isNotBlank() })
             .joinToString(" · ").ifEmpty { category }
-        return Course(name = name, meta = meta, code = courseCode, offeringId = id, category = category)
+        // 표시용 이름에 분반 포함 — 선택/저장은 offeringId 기준이라 영향 없음
+        val label = if (sectionNo.isNotBlank()) "$name ($sectionNo)" else name
+        return Course(name = label, meta = meta, code = courseCode, offeringId = id, category = category)
     }
 
     fun findSelectedCourse(name: String): SelectedCourse? =

@@ -208,7 +208,7 @@ class SignUpIdPwFragment : Fragment() {
             }
             !isPasswordFormatValid(password) -> {
                 binding.flPassword.setBackgroundResource(R.drawable.bg_input_field_error)
-                showPasswordError("영문 + 숫자 포함 8자~20자 이내로 입력해주세요.")
+                showPasswordError("영문·숫자·특수문자를 포함해 8~20자로 입력해 주세요.")
             }
             else -> {
                 binding.flPassword.setBackgroundResource(R.drawable.bg_input_field_active)
@@ -268,7 +268,7 @@ class SignUpIdPwFragment : Fragment() {
     }
 
     private fun isPasswordFormatValid(password: String): Boolean {
-        val regex = Regex("^(?=.*[a-zA-Z])(?=.*[0-9]).{8,20}$")
+        val regex = Regex("^(?=.*[a-zA-Z])(?=.*[0-9])(?=.*[^a-zA-Z0-9]).{8,20}$") // 서버 SignupSerializer 와 동일 (특수문자 필수)
         return regex.matches(password)
     }
 

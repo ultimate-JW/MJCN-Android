@@ -67,6 +67,9 @@
 
         <TextView
             android:id="@+id/tv_college"
+            android:drawableEnd="@drawable/ic_ms_expand_more"
+            android:drawableTint="@color/ds_text_tertiary"
+            android:drawablePadding="8dp"
             android:layout_width="0dp"
             android:layout_height="52dp"
             android:layout_marginTop="6dp"
@@ -74,7 +77,7 @@
             android:gravity="center_vertical"
             android:hint="@string/college_hint"
             android:paddingStart="16dp"
-            android:paddingEnd="24dp"
+            android:paddingEnd="14dp"
             android:textColor="@color/text_primary"
             android:textColorHint="@color/text_hint"
             android:textSize="16sp"
@@ -99,6 +102,9 @@
 
         <TextView
             android:id="@+id/tv_department"
+            android:drawableEnd="@drawable/ic_ms_expand_more"
+            android:drawableTint="@color/ds_text_tertiary"
+            android:drawablePadding="8dp"
             android:layout_width="0dp"
             android:layout_height="52dp"
             android:layout_marginTop="6dp"
@@ -106,7 +112,7 @@
             android:gravity="center_vertical"
             android:hint="@string/department_hint"
             android:paddingStart="16dp"
-            android:paddingEnd="24dp"
+            android:paddingEnd="14dp"
             android:textColor="@color/text_primary"
             android:textColorHint="@color/text_hint"
             android:textSize="16sp"
@@ -131,6 +137,9 @@
 
         <TextView
             android:id="@+id/tv_major"
+            android:drawableEnd="@drawable/ic_ms_expand_more"
+            android:drawableTint="@color/ds_text_tertiary"
+            android:drawablePadding="8dp"
             android:layout_width="0dp"
             android:layout_height="52dp"
             android:layout_marginTop="6dp"
@@ -138,7 +147,7 @@
             android:gravity="center_vertical"
             android:hint="@string/major_hint"
             android:paddingStart="16dp"
-            android:paddingEnd="24dp"
+            android:paddingEnd="14dp"
             android:textColor="@color/text_primary"
             android:textColorHint="@color/text_hint"
             android:textSize="16sp"

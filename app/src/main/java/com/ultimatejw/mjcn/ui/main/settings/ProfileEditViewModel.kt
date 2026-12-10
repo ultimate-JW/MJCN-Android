@@ -212,10 +212,7 @@ class ProfileEditViewModel @Inject constructor(
     }
 
     private fun CourseListDto.toCourse(): Course {
-        val meta = listOfNotNull(college, department, major)
-            .filter { it.isNotBlank() }
-            .joinToString(" · ")
-            .ifEmpty { category }
+        val meta = listOf(category, "${credits}학점").filter { it.isNotBlank() }.joinToString(" · ")
         return Course(name = name, meta = meta, code = courseCode, category = category)
     }
 

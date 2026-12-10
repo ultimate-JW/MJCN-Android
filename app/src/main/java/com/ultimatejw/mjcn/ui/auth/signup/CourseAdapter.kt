@@ -56,7 +56,7 @@ class CourseAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val course = items[position]
-        holder.tvName.text = if (course.code.isEmpty()) course.name else "${course.code} ${course.name}"
+        holder.tvName.text = course.name
         holder.tvMeta.text = course.meta
 
         val selection = selectionProvider(course)

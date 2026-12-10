@@ -352,7 +352,7 @@ class ProfileEditInterestFragment : Fragment() {
 
     private fun applyChipState(chip: TextView, selected: Boolean) {
         chip.isSelected = selected
-        chip.typeface = if (selected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+        chip.typeface = androidx.core.content.res.ResourcesCompat.getFont(chip.context, if (selected) R.font.pretendard_semibold else R.font.pretendard_regular)
     }
 
     private fun setupListeners() {
