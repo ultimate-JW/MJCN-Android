@@ -21,6 +21,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import com.ultimatejw.mjcn.R
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.shape.AbsoluteCornerSize
 import com.google.android.material.snackbar.Snackbar
@@ -71,6 +72,12 @@ class ChatDetailFragment : Fragment() {
         messageAdapter = ChatMessageAdapter().also {
             it.onRetry = { question ->
                 if (viewModel.uiState.value?.isSending != true) viewModel.sendMessage(question)
+            }
+            it.onNewsClick = { noticeId ->
+                findNavController().navigate(
+                    R.id.action_chatDetail_to_noticeDetail,
+                    androidx.core.os.bundleOf("noticeId" to noticeId)
+                )
             }
             it.onSuggestionClick = { suggestion ->
                 binding.etMessage.setText(suggestion)

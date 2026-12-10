@@ -38,7 +38,38 @@ data class ChatMessageDto(
     val content: String,
     @SerializedName("referenced_items") val referencedItems: List<ReferencedItemDto>? = null,
     val attachments: List<ChatAttachmentDto>? = null,
-    @SerializedName("created_at") val createdAt: String
+    @SerializedName("created_at") val createdAt: String,
+    @SerializedName("schema_version") val schemaVersion: Int? = null,
+    val blocks: List<ChatBlockDto>? = null,
+)
+
+/** 읽기형 블록 하나. type 에 따라 일부 필드만 채워짐 (text / card / sources) */
+data class ChatBlockDto(
+    val type: String? = null,
+    val markdown: String? = null,
+    val title: String? = null,
+    val sections: List<ChatBlockSectionDto>? = null,
+    val items: List<ChatBlockSourceDto>? = null,
+    @SerializedName("fallback_text") val fallbackText: String? = null,
+)
+
+data class ChatBlockSectionDto(
+    val heading: String? = null,
+    val bullets: List<String>? = null,
+)
+
+data class ChatBlockSourceDto(
+    val tag: String? = null,
+    val title: String? = null,
+    val action: ChatBlockActionDto? = null,
+)
+
+data class ChatBlockActionDto(
+    /** navigate | open_url */
+    val type: String? = null,
+    val screen: String? = null,
+    val id: Long? = null,
+    val url: String? = null,
 )
 
 data class ChatRoomDetailDto(

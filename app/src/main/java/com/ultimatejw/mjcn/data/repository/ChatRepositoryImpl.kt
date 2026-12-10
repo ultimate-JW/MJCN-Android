@@ -9,6 +9,8 @@ import com.ultimatejw.mjcn.domain.model.ChatMessage
 import com.ultimatejw.mjcn.domain.model.ChatRoomDetail
 import com.ultimatejw.mjcn.domain.model.ChatSession
 import com.ultimatejw.mjcn.domain.model.ReferencedItem
+import com.ultimatejw.mjcn.domain.model.ChatBlock
+import com.ultimatejw.mjcn.data.remote.dto.ChatBlockDto
 import com.ultimatejw.mjcn.domain.repository.ChatRepository
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -76,8 +78,33 @@ class ChatRepositoryImpl @Inject constructor(
         referencedItems = referencedItems?.map {
             ReferencedItem(type = it.type, title = it.title, url = it.url)
         } ?: emptyList(),
-        createdAt = createdAt.take(19).replace("T", " ")
+        createdAt = createdAt.take(19).replace("T", " "),
+        blocks = if (schemaVersion == 1) blocks.orEmpty().mapNotNull { it.toDomain() } else emptyList(),
     )
+
+    /** 모르는 블록은 fallback_text 가 있으면 텍스트로, 없으면 건너뜀 (설계 문서 호환 규칙) */
+    private fun ChatBlockDto.toDomain(): ChatBlock? = when (type) {
+        "text" -> markdown?.takeIf { it.isNotBlank() }?.let { ChatBlock.Text(it) }
+        "card" -> sections.orEmpty()
+            .mapNotNull { sec ->
+                val bullets = sec.bullets.orEmpty().filter { it.isNotBlank() }
+                if (bullets.isEmpty()) null else ChatBlock.Card.Section(sec.heading?.takeIf { it.isNotBlank() }, bullets)
+            }
+            .takeIf { it.isNotEmpty() }
+            ?.let { ChatBlock.Card(title ?: "주요 내용", it) }
+        "sources" -> items.orEmpty()
+            .mapNotNull { src ->
+                val t = src.title?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                val a = src.action
+                val noticeId = a?.takeIf { it.type == "navigate" && it.screen == "news_detail" }?.id?.toString()
+                val url = a?.takeIf { it.type == "open_url" }?.url
+                if (noticeId == null && url.isNullOrBlank()) null
+                else ChatBlock.Sources.Source(src.tag ?: "교내", t, noticeId, url)
+            }
+            .takeIf { it.isNotEmpty() }
+            ?.let { ChatBlock.Sources(it) }
+        else -> fallbackText?.takeIf { it.isNotBlank() }?.let { ChatBlock.Text(it) }
+    }
 
     private fun formatUpdatedAt(isoString: String): String {
         return try {

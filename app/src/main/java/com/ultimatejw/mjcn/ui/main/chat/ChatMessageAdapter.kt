@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.ultimatejw.mjcn.R
+import com.ultimatejw.mjcn.domain.model.ChatBlock
 import com.ultimatejw.mjcn.domain.model.ChatMessage
 import com.ultimatejw.mjcn.domain.model.ReferencedItem
 
@@ -28,6 +29,8 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
     var onSuggestionClick: ((String) -> Unit)? = null
     /** 다시 답변: 직전 사용자 질문을 다시 보냄 */
     var onRetry: ((String) -> Unit)? = null
+    /** 참고한 소식(navigate) 클릭 → 앱 내 공지 상세 (공지 id) */
+    var onNewsClick: ((String) -> Unit)? = null
 
     var showLoading = false
         set(value) {
@@ -61,7 +64,7 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
             is AiViewHolder   -> {
                 val prevUser = (position - 1 downTo 0).asSequence()
                     .map { getItem(it) }.firstOrNull { it.isFromUser }?.content
-                holder.bind(message.content, message.referencedItems, onSuggestionClick) {
+                holder.bind(message, onSuggestionClick, onNewsClick) {
                     prevUser?.let { q -> onRetry?.invoke(q) }
                 }
             }
@@ -88,11 +91,12 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
         private var bulletCard: LinearLayout? = null
 
         fun bind(
-            content: String,
-            referencedItems: List<ReferencedItem>,
+            message: ChatMessage,
             onSuggestionClick: ((String) -> Unit)?,
+            onNewsClick: ((String) -> Unit)?,
             onRetry: () -> Unit,
         ) {
+            val content = message.content
             val ctx = itemView.context
             val density = ctx.resources.displayMetrics.density
 
@@ -101,8 +105,16 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
             containerRefItems.removeAllViews()
             bulletCard = null
 
-            bindRefs(ctx, referencedItems)
             bindActions(ctx, content, onRetry)
+
+            // 서버 읽기형 블록이 있으면 블록 순서대로 그리고, referenced_items 는 중복 표시하지 않음
+            if (message.blocks.isNotEmpty()) {
+                containerSuggestions.visibility = View.GONE
+                renderBlocks(ctx, message.blocks, onNewsClick, density)
+                return
+            }
+
+            bindRefs(ctx, message.referencedItems)
 
             val parsed = parseAiContent(content)
 
@@ -117,35 +129,7 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
                     return@forEach
                 }
 
-                block.lines().forEach { rawLine ->
-                    val line = rawLine.trimEnd()
-                    if (line.isBlank()) {
-                        addSpacer(containerContent, (4 * density).toInt())
-                        return@forEach
-                    }
-                    when {
-                        line.trimStart().matches(Regex("^#{1,3}\\s+.+")) -> {
-                            val text = line.trimStart().replace(Regex("^#{1,3}\\s+"), "")
-                            addSectionTitle(ctx, containerContent, text, density)
-                        }
-                        line.trimStart().matches(Regex("^\\d+\\.\\s+.+")) -> {
-                            addSectionTitle(ctx, containerContent, line.trimStart(), density)
-                        }
-                        line.trimStart().startsWith("- ") || line.trimStart().startsWith("• ") -> {
-                            val text = line.trimStart().removePrefix("- ").removePrefix("• ")
-                            addBulletItem(ctx, containerContent, text, density)
-                        }
-                        line.trim().startsWith("**") && line.trim().endsWith("**") && line.trim().length > 4 -> {
-                            val text = line.trim().removePrefix("**").removeSuffix("**").trim()
-                            addBoldLine(ctx, containerContent, text, density)
-                        }
-                        line.trim().matches(Regex("^\\[([^\\]]+)]\\((https?://[^)]+)\\)$")) -> {
-                            val match = Regex("^\\[([^\\]]+)]\\((https?://[^)]+)\\)$").find(line.trim())!!
-                            addLinkButton(ctx, containerContent, match.groupValues[1], match.groupValues[2], density)
-                        }
-                        else -> addBodyText(ctx, containerContent, line.trimStart(), density)
-                    }
-                }
+                renderLines(ctx, containerContent, block, density)
             }
 
             // 추가 질문 섹션
@@ -159,6 +143,39 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
             } else {
                 containerSuggestions.visibility = View.GONE
             }
+        }
+
+        /** 마크다운 문단을 줄 단위로 그림 (소제목·글머리표·굵게·링크 버튼·본문) */
+        private fun renderLines(ctx: android.content.Context, container: LinearLayout, markdown: String, density: Float) {
+            markdown.lines().forEach { rawLine ->
+                val line = rawLine.trimEnd()
+                if (line.isBlank()) {
+                    addSpacer(container, (4 * density).toInt())
+                    return@forEach
+                }
+                when {
+                    line.trimStart().matches(Regex("^#{1,3}\\s+.+")) -> {
+                        val text = line.trimStart().replace(Regex("^#{1,3}\\s+"), "")
+                        addSectionTitle(ctx, container, text, density)
+                    }
+                    line.trimStart().matches(Regex("^\\d+\\.\\s+.+")) -> {
+                        addSectionTitle(ctx, container, line.trimStart(), density)
+                    }
+                    line.trimStart().startsWith("- ") || line.trimStart().startsWith("• ") -> {
+                        val text = line.trimStart().removePrefix("- ").removePrefix("• ")
+                        addBulletItem(ctx, container, text, density)
+                    }
+                    line.trim().startsWith("**") && line.trim().endsWith("**") && line.trim().length > 4 -> {
+                        val text = line.trim().removePrefix("**").removeSuffix("**").trim()
+                        addBoldLine(ctx, container, text, density)
+                    }
+                    line.trim().matches(Regex("^\\[([^\\]]+)]\\((https?://[^)]+)\\)$")) -> {
+                        val match = Regex("^\\[([^\\]]+)]\\((https?://[^)]+)\\)$").find(line.trim())!!
+                        addLinkButton(ctx, container, match.groupValues[1], match.groupValues[2], density)
+                    }
+                    else -> addBodyText(ctx, container, line.trimStart(), density)
+                }
+        }
         }
 
         private data class ParsedContent(
@@ -381,18 +398,93 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
         private fun bindRefs(ctx: android.content.Context, refs: List<ReferencedItem>) {
             containerRefs.visibility = if (refs.isEmpty()) View.GONE else View.VISIBLE
             tvRefsTitle.text = "참고한 소식 ${refs.size}"
-            refs.forEach { ref ->
-                val row = LayoutInflater.from(ctx).inflate(R.layout.item_chat_ref, containerRefItems, false)
-                val tag = row.findViewById<TextView>(R.id.tv_tag)
-                val school = ref.type == "notice"
-                tag.text = if (school) "교내" else "교외"
-                tag.backgroundTintList = android.content.res.ColorStateList.valueOf(
-                    ctx.getColor(if (school) R.color.ds_info_container else R.color.ds_primary_container))
-                tag.setTextColor(ctx.getColor(if (school) R.color.ds_info else R.color.ds_primary_deep))
-                row.findViewById<TextView>(R.id.tv_title).text = ref.title
-                row.setOnClickListener { ctx.openUrlSafely(ref.url) }
-                containerRefItems.addView(row)
+            refs.forEach { ref -> addRefRow(ctx, ref.type == "notice", ref.title) { ctx.openUrlSafely(ref.url) } }
+        }
+
+        private fun renderBlocks(
+            ctx: android.content.Context,
+            blocks: List<ChatBlock>,
+            onNewsClick: ((String) -> Unit)?,
+            density: Float,
+        ) {
+            var sources: ChatBlock.Sources? = null
+            blocks.forEach { block ->
+                when (block) {
+                    is ChatBlock.Text -> renderLines(ctx, containerContent, block.markdown, density)
+                    is ChatBlock.Card -> addBlockCard(ctx, block, density)
+                    is ChatBlock.Sources -> sources = block
+                }
             }
+            val src = sources?.items.orEmpty()
+            containerRefs.visibility = if (src.isEmpty()) View.GONE else View.VISIBLE
+            tvRefsTitle.text = "참고한 소식 ${src.size}"
+            src.forEach { item ->
+                val school = item.tag == "교내"
+                addRefRow(ctx, school, item.title) {
+                    when {
+                        item.noticeId != null && onNewsClick != null -> onNewsClick(item.noticeId)
+                        !item.url.isNullOrBlank() -> ctx.openUrlSafely(item.url)
+                    }
+                }
+            }
+        }
+
+        /** Figma B02 '주요 내용' 카드: 흰 카드 안에 제목 + (소제목) + 글머리표 */
+        private fun addBlockCard(ctx: android.content.Context, card: ChatBlock.Card, density: Float) {
+            bulletCard = null
+            val box = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                background = ContextCompat.getDrawable(ctx, R.drawable.bg_ds_card)
+                val p = (14 * density).toInt()
+                setPadding(p, (12 * density).toInt(), p, (14 * density).toInt())
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = (12 * density).toInt() }
+            }
+            box.addView(TextView(ctx).apply {
+                text = card.title
+                textSize = 15f
+                typeface = ResourcesCompat.getFont(ctx, R.font.pretendard_semibold)
+                setTextColor(ctx.getColor(R.color.ds_text_primary))
+            })
+            card.sections.forEach { sec ->
+                sec.heading?.let { h ->
+                    box.addView(TextView(ctx).apply {
+                        text = h
+                        textSize = 14f
+                        typeface = ResourcesCompat.getFont(ctx, R.font.pretendard_semibold)
+                        setTextColor(ctx.getColor(R.color.ds_text_primary))
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                        ).apply { topMargin = (10 * density).toInt() }
+                    })
+                }
+                sec.bullets.forEach { b ->
+                    box.addView(TextView(ctx).apply {
+                        text = renderMarkdown(ctx, "•  $b")
+                        textSize = 14f
+                        typeface = ResourcesCompat.getFont(ctx, R.font.pretendard_regular)
+                        setTextColor(ctx.getColor(R.color.ds_text_secondary))
+                        setLineSpacing(2 * density, 1f)
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                        ).apply { topMargin = (6 * density).toInt() }
+                    })
+                }
+            }
+            containerContent.addView(box)
+        }
+
+        private fun addRefRow(ctx: android.content.Context, school: Boolean, title: String, onClick: () -> Unit) {
+            val row = LayoutInflater.from(ctx).inflate(R.layout.item_chat_ref, containerRefItems, false)
+            val tag = row.findViewById<TextView>(R.id.tv_tag)
+            tag.text = if (school) "교내" else "교외"
+            tag.backgroundTintList = android.content.res.ColorStateList.valueOf(
+                ctx.getColor(if (school) R.color.ds_info_container else R.color.ds_primary_container))
+            tag.setTextColor(ctx.getColor(if (school) R.color.ds_info else R.color.ds_primary_deep))
+            row.findViewById<TextView>(R.id.tv_title).text = title
+            row.setOnClickListener { onClick() }
+            containerRefItems.addView(row)
         }
 
         private fun bindActions(ctx: android.content.Context, content: String, onRetry: () -> Unit) {

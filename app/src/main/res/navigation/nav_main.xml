@@ -210,6 +210,13 @@
             android:name="sessionId"
             app:argType="string"
             android:defaultValue="" />
+        <action
+            android:id="@+id/action_chatDetail_to_noticeDetail"
+            app:destination="@id/noticeDetailFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/stay"
+            app:popEnterAnim="@anim/stay"
+            app:popExitAnim="@anim/slide_out_right" />
     </fragment>
 
     <fragment
