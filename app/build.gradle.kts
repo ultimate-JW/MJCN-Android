@@ -7,6 +7,11 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
+// 로컬 전용 설정 (git 제외): 디버그 서버 주소, 릴리스 서명 키
+val localProps = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+
 android {
     namespace = "com.ultimatejw.mjcn"
     compileSdk = 35
@@ -24,17 +29,34 @@ android {
         buildConfigField("String", "BASE_URL", "\"http://3.34.185.127:8000/\"")
     }
 
+    // 릴리스 서명: local.properties 에 아래 4개가 있으면 사용 (키 파일·비밀번호는 커밋 금지)
+    //   mjcn.release.storeFile=C:/path/mjcn-release.jks
+    //   mjcn.release.storePassword=...   mjcn.release.keyAlias=...   mjcn.release.keyPassword=...
+    val releaseStore = localProps.getProperty("mjcn.release.storeFile")
+    signingConfigs {
+        if (releaseStore != null) {
+            create("release") {
+                storeFile = file(releaseStore)
+                storePassword = localProps.getProperty("mjcn.release.storePassword")
+                keyAlias = localProps.getProperty("mjcn.release.keyAlias")
+                keyPassword = localProps.getProperty("mjcn.release.keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             // 로컬 서버로 테스트할 때: local.properties 에 mjcn.debugBaseUrl=http://127.0.0.1:8000/ (+ adb reverse tcp:8000 tcp:8000)
-            val localProps = Properties().apply {
-                rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
-            }
             localProps.getProperty("mjcn.debugBaseUrl")?.let {
                 buildConfigField("String", "BASE_URL", "\"$it\"")
             }
         }
         release {
+            // 시연 서버가 바뀌면 local.properties 에 mjcn.releaseBaseUrl=... (HTTP 면 network_security_config 도메인 허용 필요)
+            localProps.getProperty("mjcn.releaseBaseUrl")?.let {
+                buildConfigField("String", "BASE_URL", "\"$it\"")
+            }
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

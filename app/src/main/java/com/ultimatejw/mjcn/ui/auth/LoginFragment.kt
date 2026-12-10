@@ -107,9 +107,9 @@ class LoginFragment : Fragment() {
 
         binding.btnLogin.setOnClickListener { viewModel.login() }
 
-        binding.btnKakaoLogin.setOnClickListener {
-            showToast("카카오 로그인 준비 중입니다.")
-        }
+        // 카카오 SDK 미연동 — 시연 중 눌러도 아무 반응 없도록 클릭 비활성 (모양은 그대로 유지)
+        binding.btnKakaoLogin.isClickable = false
+        binding.btnKakaoLogin.isFocusable = false
 
         binding.tvSignUp.setOnClickListener {
             findNavController().navigate(R.id.action_login_to_signup)
