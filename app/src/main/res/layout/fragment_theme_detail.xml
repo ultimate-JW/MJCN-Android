@@ -7,43 +7,46 @@
         android:layout_height="match_parent"
         android:background="@color/bg_sheet">
 
+        <!-- 상단 바: 상태바 여백은 액티비티 루트가 처리하므로 56dp 고정 (view_ds_top_bar 와 동일 규격) -->
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/layout_header"
             android:layout_width="0dp"
-            android:layout_height="100dp"
+            android:layout_height="56dp"
             android:background="@color/background"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
 
             <ImageView
                 android:id="@+id/btn_back"
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:layout_marginStart="18dp"
-                android:layout_marginBottom="24dp"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
                 android:clickable="true"
-                android:contentDescription="@null"
+                android:contentDescription="뒤로"
                 android:focusable="true"
-                android:src="@drawable/ic_arrow_left"
+                android:padding="10dp"
+                android:src="@drawable/ic_ms_arrow_back"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toStartOf="parent" />
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:tint="@color/ds_text_primary" />
 
             <TextView
                 android:id="@+id/tv_header_title"
+                style="@style/DS.Text.Title3"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="48dp"
-                android:layout_marginEnd="24dp"
-                android:layout_marginBottom="18dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="16dp"
                 android:ellipsize="end"
-                android:fontFamily="@font/pretendard_semibold"
                 android:maxLines="1"
-                android:textColor="@color/font_color1"
-                android:textSize="18sp"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent" />
+                app:layout_constraintStart_toEndOf="@id/btn_back"
+                app:layout_constraintTop_toTopOf="parent" />
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <ProgressBar

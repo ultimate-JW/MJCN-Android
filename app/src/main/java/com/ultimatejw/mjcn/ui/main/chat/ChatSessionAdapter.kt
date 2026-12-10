@@ -18,7 +18,7 @@ class ChatSessionAdapter(
 
         fun bind(session: ChatSession) {
             binding.tvTitle.text = session.title
-            binding.tvLastMessage.text = session.lastMessage
+            binding.tvLastMessage.text = session.lastMessage.stripMarkdown()
             binding.tvTime.text = session.updatedAt.toRelativeTime()
             binding.root.setOnClickListener { onClick(session) }
         }
@@ -43,3 +43,10 @@ class ChatSessionAdapter(
             oldItem == newItem
     }
 }
+
+/** 목록 미리보기용: 굵게·제목·코드·목록 기호 제거, 줄바꿈은 공백으로. */
+private fun String.stripMarkdown(): String = this
+    .replace(Regex("\\*\\*|__|`"), "")
+    .replace(Regex("(?m)^\\s*(#{1,6}\\s+|[-*]\\s+|\\d+\\.\\s+)"), "")
+    .replace(Regex("\\s*\\n+\\s*"), " ")
+    .trim()

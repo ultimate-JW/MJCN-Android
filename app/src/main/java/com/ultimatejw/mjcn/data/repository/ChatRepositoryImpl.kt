@@ -12,9 +12,6 @@ import com.ultimatejw.mjcn.domain.model.ReferencedItem
 import com.ultimatejw.mjcn.domain.model.ChatBlock
 import com.ultimatejw.mjcn.data.remote.dto.ChatBlockDto
 import com.ultimatejw.mjcn.domain.repository.ChatRepository
-import java.text.SimpleDateFormat
-import java.util.Locale
-import java.util.TimeZone
 import javax.inject.Inject
 
 class ChatRepositoryImpl @Inject constructor(
@@ -68,7 +65,8 @@ class ChatRepositoryImpl @Inject constructor(
         title = title,
         lastMessage = lastMessagePreview,
         category = category,
-        updatedAt = formatUpdatedAt(updatedAt)
+        // 원본 ISO 그대로 — 화면에서 toRelativeTime() 이 오프셋(+09:00)까지 반영해 상대시간으로 변환
+        updatedAt = updatedAt
     )
 
     private fun ChatMessageDto.toDomain() = ChatMessage(
@@ -104,27 +102,5 @@ class ChatRepositoryImpl @Inject constructor(
             .takeIf { it.isNotEmpty() }
             ?.let { ChatBlock.Sources(it) }
         else -> fallbackText?.takeIf { it.isNotBlank() }?.let { ChatBlock.Text(it) }
-    }
-
-    private fun formatUpdatedAt(isoString: String): String {
-        return try {
-            val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
-                .apply { timeZone = TimeZone.getTimeZone("UTC") }
-            val date = sdf.parse(isoString.take(19)) ?: return isoString.take(10)
-            val diffMs = System.currentTimeMillis() - date.time
-            val diffMin = diffMs / 60_000
-            val diffHour = diffMs / 3_600_000
-            val diffDay = diffMs / 86_400_000
-            when {
-                diffMin < 1   -> "방금 전"
-                diffMin < 60  -> "${diffMin}분 전"
-                diffHour < 24 -> "${diffHour}시간 전"
-                diffDay == 1L -> "어제"
-                diffDay < 7   -> "${diffDay}일 전"
-                else          -> isoString.take(10)
-            }
-        } catch (e: Exception) {
-            isoString.take(10)
-        }
     }
 }
