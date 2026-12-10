@@ -1,5 +1,6 @@
 package com.ultimatejw.mjcn.ui.main.settings
 
+import com.ultimatejw.mjcn.ui.auth.signup.bindSignupHeader
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -54,6 +55,7 @@ class ProfileEditCourseFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        bindSignupHeader(binding.signupHeader, null)
 
         binding.tvTitle.text = "수강 이력 변경"
         binding.tvDesc.text = "수강한 과목을 선택해주세요"
@@ -132,7 +134,7 @@ class ProfileEditCourseFragment : Fragment() {
     private fun setupButtons() {
         binding.btnNext.isEnabled = true
         binding.btnNext.setBackgroundResource(R.drawable.bg_btn_primary)
-        binding.btnNext.setTextColor(requireContext().getColor(R.color.white))
+        binding.btnNext.setTextColor(requireContext().getColor(R.color.ds_on_primary))
         binding.btnNext.setOnClickListener {
             viewModel.saveCourseHistory()
         }
@@ -232,7 +234,7 @@ class ProfileEditCourseFragment : Fragment() {
         binding.btnNext.isEnabled = enabled
         if (enabled) {
             binding.btnNext.setBackgroundResource(R.drawable.bg_btn_primary)
-            binding.btnNext.setTextColor(requireContext().getColor(R.color.white))
+            binding.btnNext.setTextColor(requireContext().getColor(R.color.ds_on_primary))
         } else {
             binding.btnNext.setBackgroundResource(R.drawable.bg_btn_disabled)
             binding.btnNext.setTextColor(requireContext().getColor(R.color.text_disabled))

@@ -9,8 +9,18 @@
         android:background="@color/background"
         android:paddingStart="24dp"
         android:paddingEnd="24dp"
-        android:paddingTop="60dp"
+        android:paddingTop="8dp"
         android:paddingBottom="24dp">
+
+        <include
+            android:id="@+id/signup_header"
+            layout="@layout/view_signup_header"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
 
         <TextView
             android:id="@+id/tv_title"
@@ -18,10 +28,11 @@
             android:layout_height="wrap_content"
             android:text="@string/signup_current_title"
             android:textColor="@color/text_primary"
-            android:textSize="30sp"
-            android:textStyle="bold"
+            android:textSize="24sp"
+            android:fontFamily="@font/pretendard_bold"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toBottomOf="@id/signup_header"
+            android:layout_marginTop="20dp" />
 
         <TextView
             android:id="@+id/tv_desc"
@@ -29,7 +40,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="@string/signup_current_desc"
-            android:textColor="@color/text_primary"
+            android:textColor="@color/ds_text_secondary"
             android:textSize="14sp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tv_title" />
@@ -167,7 +178,7 @@
             android:layout_marginEnd="10dp"
             android:background="@drawable/bg_btn_outline"
             android:text="@string/prev"
-            android:textColor="@color/primary"
+            android:textColor="@color/ds_text_primary"
             android:textSize="16sp"
             android:textStyle="bold"
             app:backgroundTint="@null"
@@ -183,7 +194,7 @@
             android:layout_height="56dp"
             android:background="@drawable/bg_btn_primary"
             android:text="@string/next"
-            android:textColor="@color/white"
+            android:textColor="@color/ds_on_primary"
             android:textSize="16sp"
             android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="parent"

@@ -55,6 +55,7 @@ class NoticeDetailFragment : Fragment() {
         date = date.ifBlank { f.date },
         url = url.ifBlank { f.url },
         summary = summary.ifBlank { f.summary },
+        content = content.ifBlank { f.content },
         cards = cards.ifEmpty { f.cards },
     )
 
@@ -65,8 +66,17 @@ class NoticeDetailFragment : Fragment() {
         b.tvTitle.text = n.title
         b.tvMeta.text = listOf(n.team, n.date).filter { it.isNotBlank() }.joinToString(" · ")
 
-        b.cardSummary.visibility = if (n.summary.isBlank()) View.GONE else View.VISIBLE
-        b.tvSummary.text = n.summary
+        // AI 요약이 있으면 요약, 없으면(처리 전·재처리 중·실패) 원문 본문을 '본문'으로 표시
+        val isAi = n.summary.isNotBlank()
+        val body = if (isAi) n.summary else n.content.trim()
+        b.cardSummary.visibility = if (body.isBlank()) View.GONE else View.VISIBLE
+        b.cardSummary.setBackgroundResource(if (isAi) R.drawable.bg_ds_card_container else R.drawable.bg_ds_card)
+        b.ivSummaryIcon.visibility = if (isAi) View.VISIBLE else View.GONE
+        b.tvSummaryLabel.text = if (isAi) "AI 요약" else "본문"
+        b.tvSummaryLabel.setTextColor(requireContext().getColor(if (isAi) R.color.ds_primary_deep else R.color.ds_text_secondary))
+        (b.tvSummaryLabel.layoutParams as ViewGroup.MarginLayoutParams).marginStart =
+            if (isAi) (6 * resources.displayMetrics.density).toInt() else 0
+        b.tvSummary.text = body
 
         b.containerKeypoints.removeAllViews()
         n.cards.forEach { card ->

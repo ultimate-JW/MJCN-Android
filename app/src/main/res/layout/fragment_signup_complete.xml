@@ -59,7 +59,7 @@
             android:layout_height="56dp"
             android:background="@drawable/bg_btn_primary"
             android:text="@string/signup_complete_start"
-            android:textColor="@color/white"
+            android:textColor="@color/ds_on_primary"
             android:textSize="16sp"
             android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="parent"

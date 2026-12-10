@@ -123,10 +123,10 @@ class ListPickerBottomSheet : BottomSheetDialogFragment() {
             // 선택 상태에 따라 배경색/텍스트색 변경
             if (item == selectedItem) {
                 holder.tvItem.setBackgroundResource(R.drawable.bg_picker_item_selected)
-                holder.tvItem.setTextColor(0xFFFFFFFF.toInt())
+                holder.tvItem.setTextColor(holder.itemView.context.getColor(R.color.ds_primary_deep))
             } else {
                 holder.tvItem.setBackgroundResource(R.drawable.bg_picker_item)
-                holder.tvItem.setTextColor(0xFF111111.toInt())
+                holder.tvItem.setTextColor(holder.itemView.context.getColor(R.color.ds_text_primary))
             }
 
             holder.itemView.setOnClickListener { onItemClick(item) }

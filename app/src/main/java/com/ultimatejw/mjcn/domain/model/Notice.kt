@@ -15,9 +15,12 @@ data class Notice(
     val team: String,
     val date: String,
     val url: String = "",
+    /** AI 요약 — 서버 ai_result.status == success 일 때만 값이 있음 */
     val summary: String = "",
     val cards: List<NoticeCard> = emptyList(),
-    val isBookmarked: Boolean = false
+    val isBookmarked: Boolean = false,
+    /** 원문 본문 (AI 결과가 없거나 재처리 중일 때 대신 표시) */
+    val content: String = "",
 )
 
 enum class NoticeCategory(val label: String) {

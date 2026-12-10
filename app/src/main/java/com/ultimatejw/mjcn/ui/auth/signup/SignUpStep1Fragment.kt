@@ -43,6 +43,7 @@ class SignUpStep1Fragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        bindSignupHeader(binding.signupHeader, 1)
         setupPickers()
         observeViewModel()
         setupListeners()
@@ -167,7 +168,7 @@ class SignUpStep1Fragment : Fragment() {
                     binding.btnNext.isEnabled = valid
                     if (valid) {
                         binding.btnNext.setBackgroundResource(R.drawable.bg_btn_primary)
-                        binding.btnNext.setTextColor(requireContext().getColor(R.color.white))
+                        binding.btnNext.setTextColor(requireContext().getColor(R.color.ds_on_primary))
                     } else {
                         binding.btnNext.setBackgroundResource(R.drawable.bg_btn_disabled)
                         binding.btnNext.setTextColor(requireContext().getColor(R.color.text_disabled))

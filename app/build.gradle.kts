@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -23,6 +25,15 @@ android {
     }
 
     buildTypes {
+        debug {
+            // 로컬 서버로 테스트할 때: local.properties 에 mjcn.debugBaseUrl=http://127.0.0.1:8000/ (+ adb reverse tcp:8000 tcp:8000)
+            val localProps = Properties().apply {
+                rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+            }
+            localProps.getProperty("mjcn.debugBaseUrl")?.let {
+                buildConfigField("String", "BASE_URL", "\"$it\"")
+            }
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(

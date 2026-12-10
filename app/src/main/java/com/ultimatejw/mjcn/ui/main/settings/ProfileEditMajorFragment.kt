@@ -1,5 +1,6 @@
 package com.ultimatejw.mjcn.ui.main.settings
 
+import com.ultimatejw.mjcn.ui.auth.signup.bindSignupHeader
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -75,6 +76,7 @@ class ProfileEditMajorFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        bindSignupHeader(binding.signupHeader, null)
 
         binding.tvTitle.text = "전공 선택 변경"
         binding.tvDesc.text = "변경할 전공 정보를 선택해주세요"
@@ -164,7 +166,7 @@ class ProfileEditMajorFragment : Fragment() {
                         binding.btnNext.isEnabled = valid
                         if (valid) {
                             binding.btnNext.setBackgroundResource(R.drawable.bg_btn_primary)
-                            binding.btnNext.setTextColor(requireContext().getColor(R.color.white))
+                            binding.btnNext.setTextColor(requireContext().getColor(R.color.ds_on_primary))
                         } else {
                             binding.btnNext.setBackgroundResource(R.drawable.bg_btn_disabled)
                             binding.btnNext.setTextColor(requireContext().getColor(R.color.text_disabled))

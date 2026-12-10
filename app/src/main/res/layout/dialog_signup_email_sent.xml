@@ -42,7 +42,7 @@
         android:background="@drawable/bg_btn_primary"
         android:fontFamily="sans-serif-medium"
         android:text="확인"
-        android:textColor="@color/white"
+        android:textColor="@color/ds_on_primary"
         android:textSize="16sp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

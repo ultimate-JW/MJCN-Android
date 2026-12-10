@@ -1,5 +1,6 @@
 package com.ultimatejw.mjcn.ui.main.settings
 
+import com.ultimatejw.mjcn.ui.auth.signup.bindSignupHeader
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -57,13 +58,14 @@ class ProfileEditCurrentCourseFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        bindSignupHeader(binding.signupHeader, null)
 
         binding.tvTitle.text = "현재 수강 과목 변경"
         binding.tvDesc.text = "현재 수강 중인 과목을 선택해주세요"
         binding.btnNext.text = "저장"
         binding.btnNext.isEnabled = true
         binding.btnNext.setBackgroundResource(R.drawable.bg_btn_primary)
-        binding.btnNext.setTextColor(requireContext().getColor(R.color.white))
+        binding.btnNext.setTextColor(requireContext().getColor(R.color.ds_on_primary))
 
         hidePrevButton()
         setupRecyclers()

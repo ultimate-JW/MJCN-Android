@@ -44,6 +44,7 @@ class SignUpStep5Fragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        bindSignupHeader(binding.signupHeader, 5)
         setupRecyclers()
         setupSearch()
         setupButtons()

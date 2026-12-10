@@ -120,10 +120,7 @@ class ChatDetailFragment : Fragment() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
             val navBottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
-            val bottomPadding = maxOf(imeBottom, navBottom)
             val imeVisible = imeBottom > navBottom
-
-            binding.root.setPadding(0, 0, 0, bottomPadding)
 
             if (imeVisible != isKeyboardVisible) {
                 isKeyboardVisible = imeVisible

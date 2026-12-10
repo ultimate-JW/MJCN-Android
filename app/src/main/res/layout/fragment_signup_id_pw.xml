@@ -8,8 +8,18 @@
         android:background="@color/background"
         android:paddingStart="24dp"
         android:paddingEnd="24dp"
-        android:paddingTop="60dp"
+        android:paddingTop="8dp"
         android:paddingBottom="24dp">
+
+        <include
+            android:id="@+id/signup_header"
+            layout="@layout/view_signup_header"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
 
         <TextView
             android:id="@+id/tv_title"
@@ -17,9 +27,10 @@
             android:layout_height="wrap_content"
             android:text="회원가입"
             android:textColor="@color/text_primary"
-            android:textSize="30sp"
-            android:textStyle="bold"
-            app:layout_constraintTop_toTopOf="parent"
+            android:textSize="24sp"
+            android:fontFamily="@font/pretendard_bold"
+            app:layout_constraintTop_toBottomOf="@id/signup_header"
+            android:layout_marginTop="20dp"
             app:layout_constraintStart_toStartOf="parent" />
 
         <TextView
@@ -28,7 +39,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="아이디와 비밀번호를 설정하세요."
-            android:textColor="@color/text_primary"
+            android:textColor="@color/ds_text_secondary"
             android:textSize="14sp"
             app:layout_constraintTop_toBottomOf="@id/tv_title"
             app:layout_constraintStart_toStartOf="parent" />
@@ -39,15 +50,16 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="48dp"
             android:text="아이디"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/ds_text_secondary"
             android:textSize="14sp"
+            android:fontFamily="@font/pretendard_semibold"
             app:layout_constraintTop_toBottomOf="@id/tv_desc"
             app:layout_constraintStart_toStartOf="parent" />
 
         <EditText
             android:id="@+id/et_email"
             android:layout_width="0dp"
-            android:layout_height="56dp"
+            android:layout_height="52dp"
             android:layout_marginTop="6dp"
             android:background="@drawable/bg_input_field"
             android:hint="이메일 형식으로 입력"
@@ -56,7 +68,7 @@
             android:paddingEnd="20dp"
             android:textColor="@color/text_primary"
             android:textColorHint="@color/text_hint"
-            android:textSize="14sp"
+            android:textSize="16sp"
             app:layout_constraintTop_toBottomOf="@id/tv_email_label"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
@@ -79,15 +91,16 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:text="비밀번호"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/ds_text_secondary"
             android:textSize="14sp"
+            android:fontFamily="@font/pretendard_semibold"
             app:layout_constraintTop_toBottomOf="@id/tv_email_error"
             app:layout_constraintStart_toStartOf="parent" />
 
         <FrameLayout
             android:id="@+id/fl_password"
             android:layout_width="0dp"
-            android:layout_height="56dp"
+            android:layout_height="52dp"
             android:layout_marginTop="6dp"
             android:background="@drawable/bg_input_field"
             app:layout_constraintTop_toBottomOf="@id/tv_password_label"
@@ -136,15 +149,16 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:text="비밀번호 확인"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/ds_text_secondary"
             android:textSize="14sp"
+            android:fontFamily="@font/pretendard_semibold"
             app:layout_constraintTop_toBottomOf="@id/tv_password_error"
             app:layout_constraintStart_toStartOf="parent" />
 
         <FrameLayout
             android:id="@+id/fl_password_confirm"
             android:layout_width="0dp"
-            android:layout_height="56dp"
+            android:layout_height="52dp"
             android:layout_marginTop="6dp"
             android:background="@drawable/bg_input_field"
             app:layout_constraintTop_toBottomOf="@id/tv_password_confirm_label"
@@ -194,7 +208,7 @@
             android:background="@drawable/bg_btn_primary"
             android:enabled="false"
             android:text="다음"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/ds_on_primary"
             android:textSize="16sp"
             android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="parent"

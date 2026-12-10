@@ -42,10 +42,7 @@ class ThemeQuestionBarController(
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
             val imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
             val navBottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
-            val bottomPadding = maxOf(imeBottom, navBottom)
             val imeVisible = imeBottom > navBottom
-
-            root.setPadding(0, 0, 0, bottomPadding)
 
             if (imeVisible != isKeyboardVisible) {
                 isKeyboardVisible = imeVisible

@@ -24,14 +24,13 @@
         <item name="android:navigationBarColor">@color/ds_surface</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
         <item name="android:fontFamily">@font/pretendard</item>
-        <item name="fontFamily">@font/pretendard</item>
     </style>
 
     <style name="Theme.MJCN.Splash" parent="Theme.MJCN">
-        <item name="android:colorBackground">@color/ds_primary</item>
-        <item name="android:statusBarColor">@color/ds_primary</item>
+        <item name="android:colorBackground">@color/ds_background</item>
+        <item name="android:statusBarColor">@color/ds_background</item>
         <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
-        <item name="android:navigationBarColor">@color/ds_primary</item>
+        <item name="android:navigationBarColor">@color/ds_background</item>
     </style>
 
     <!-- Button Styles -->

@@ -4,8 +4,6 @@ import android.content.res.ColorStateList
 import android.view.inputmethod.EditorInfo
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
@@ -19,12 +17,6 @@ object NewsDetailSupport {
         val nav = fragment.findNavController()
         b.btnBack.setOnClickListener { nav.popBackStack() }
 
-        ViewCompat.setOnApplyWindowInsetsListener(b.root) { v, insets ->
-            val ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
-            val navBar = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
-            v.setPadding(0, 0, 0, maxOf(ime, navBar))
-            insets
-        }
 
         val et = b.input.etMessage
         et.hint = "띵똥이에게 추가로 물어보기"

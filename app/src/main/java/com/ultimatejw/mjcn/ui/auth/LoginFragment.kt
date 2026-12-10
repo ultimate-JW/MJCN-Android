@@ -57,7 +57,7 @@ class LoginFragment : Fragment() {
             binding.btnLogin.isEnabled = state.isFormValid && !state.isLoading
             if (state.isFormValid) {
                 binding.btnLogin.setBackgroundResource(R.drawable.bg_btn_primary)
-                binding.btnLogin.setTextColor(requireContext().getColor(R.color.white))
+                binding.btnLogin.setTextColor(requireContext().getColor(R.color.ds_on_primary))
             } else {
                 binding.btnLogin.setBackgroundResource(R.drawable.bg_btn_disabled)
                 binding.btnLogin.setTextColor(requireContext().getColor(R.color.text_disabled))

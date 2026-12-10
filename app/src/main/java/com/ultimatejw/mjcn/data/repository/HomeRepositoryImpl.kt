@@ -98,7 +98,9 @@ private fun NoticeDetailDto.toDomain() = Notice(
     team = departmentDisplay ?: "",
     date = publishedAt?.toRelativeTime() ?: "",
     url = url ?: "",
-    summary = aiResult?.summary?.takeIf { it.isNotBlank() } ?: summary ?: content ?: "",
+    // 서버가 status != success 면 summary/cards 를 비워 보냄 (chat-block-ui-design.md B01 규칙)
+    summary = aiResult?.takeIf { it.status == null || it.status == "success" }?.summary.orEmpty(),
+    content = content.orEmpty(),
     cards = aiResult?.cards?.mapNotNull { card ->
         val t = card.title?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
         NoticeCard(title = t, items = card.items ?: emptyList())

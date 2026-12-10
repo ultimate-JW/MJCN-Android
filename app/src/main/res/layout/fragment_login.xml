@@ -12,14 +12,14 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:fillViewport="true"
-        android:background="@color/background">
+        android:background="@color/ds_background">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingStart="24dp"
-            android:paddingEnd="24dp"
-            android:paddingTop="40dp"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="56dp"
             android:paddingBottom="24dp">
 
             <!-- 로고 -->
@@ -27,7 +27,7 @@
                 android:id="@+id/iv_logo"
                 android:layout_width="72dp"
                 android:layout_height="72dp"
-                android:src="@drawable/ic_main"
+                android:src="@drawable/ic_ds_logo"
                 android:contentDescription="@string/app_name"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -39,9 +39,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:text="@string/app_name"
-                android:textColor="@color/text_primary"
+                android:textColor="@color/ds_text_primary"
                 android:textSize="28sp"
-                android:textStyle="bold"
+                android:fontFamily="@font/pretendard_bold"
                 app:layout_constraintTop_toBottomOf="@id/iv_logo"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent" />
@@ -77,15 +77,16 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="40dp"
                 android:text="아이디"
-                android:textColor="@color/text_primary"
+                android:textColor="@color/ds_text_secondary"
                 android:textSize="14sp"
+                android:fontFamily="@font/pretendard_semibold"
                 app:layout_constraintTop_toBottomOf="@id/tv_app_slogan"
                 app:layout_constraintStart_toStartOf="parent" />
 
             <EditText
                 android:id="@+id/et_email"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
+                android:layout_height="52dp"
                 android:layout_marginTop="8dp"
                 android:hint="@string/id_hint"
                 android:background="@drawable/bg_input_field"
@@ -106,15 +107,16 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:text="비밀번호"
-                android:textColor="@color/text_primary"
+                android:textColor="@color/ds_text_secondary"
                 android:textSize="14sp"
+                android:fontFamily="@font/pretendard_semibold"
                 app:layout_constraintTop_toBottomOf="@id/et_email"
                 app:layout_constraintStart_toStartOf="parent" />
 
             <EditText
                 android:id="@+id/et_password"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
+                android:layout_height="52dp"
                 android:background="@drawable/bg_input_field"
                 android:hint="@string/password_hint"
                 android:inputType="textPassword"
@@ -155,11 +157,11 @@
             <Button
                 android:id="@+id/btn_login"
                 android:layout_width="0dp"
-                android:layout_height="56dp"
+                android:layout_height="52dp"
                 android:layout_marginTop="81dp"
                 android:background="@drawable/bg_btn_disabled"
                 android:text="@string/login"
-                android:textColor="@color/text_disabled"
+                android:textColor="@color/ds_text_tertiary"
                 android:textSize="16sp"
                 android:enabled="false"
                 app:layout_constraintTop_toBottomOf="@id/tv_forgot_password"
@@ -170,7 +172,7 @@
             <LinearLayout
                 android:id="@+id/btn_kakao_login"
                 android:layout_width="0dp"
-                android:layout_height="56dp"
+                android:layout_height="52dp"
                 android:layout_marginTop="16dp"
                 android:background="@drawable/bg_btn_kakao"
                 android:gravity="center"

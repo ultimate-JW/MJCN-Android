@@ -46,10 +46,16 @@ class MainActivity : AppCompatActivity() {
         val tabRoots = setOf(
             R.id.homeFragment, R.id.newsFragment, R.id.chatFragment, R.id.myStudyFragment,
         )
-        navController.addOnDestinationChangedListener { _, destination, _ ->
-            val show = destination.id in tabRoots
-            binding.bottomNav.visibility = if (show) View.VISIBLE else View.GONE
+        var onTabRoot = true
+        com.ultimatejw.mjcn.ui.common.applySystemBarInsets(binding.root, binding.bottomNav) { onTabRoot }
+        binding.bottomNav.viewTreeObserver.addOnGlobalLayoutListener {
             binding.navDivider.visibility = binding.bottomNav.visibility
+        }
+        navController.addOnDestinationChangedListener { _, destination, _ ->
+            onTabRoot = destination.id in tabRoots
+            binding.bottomNav.visibility = if (onTabRoot) View.VISIBLE else View.GONE
+            binding.navDivider.visibility = binding.bottomNav.visibility
+            androidx.core.view.ViewCompat.requestApplyInsets(binding.root)
         }
     }
 }
