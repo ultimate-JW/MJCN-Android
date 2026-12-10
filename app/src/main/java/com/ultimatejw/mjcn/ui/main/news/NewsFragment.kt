@@ -11,7 +11,6 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
-import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.chip.Chip
 import com.ultimatejw.mjcn.R
@@ -118,22 +117,34 @@ class NewsFragment : Fragment() {
     }
 }
 
-/** 카드 안 항목 사이 1dp 구분선 (좌우 16dp 들여쓰기) */
-class NewsDivider(context: android.content.Context) : DividerItemDecoration(context, VERTICAL) {
-    init {
-        val d = android.graphics.drawable.InsetDrawable(
-            android.graphics.drawable.ColorDrawable(ContextCompat.getColor(context, R.color.ds_divider)),
-            (16 * context.resources.displayMetrics.density).toInt(), 0,
-            (16 * context.resources.displayMetrics.density).toInt(), 0
-        )
-        setDrawable(object : android.graphics.drawable.LayerDrawable(arrayOf(d)) {
-            override fun getIntrinsicHeight() = (1 * context.resources.displayMetrics.density).toInt().coerceAtLeast(1)
-        })
+/**
+ * 카드 안 항목 사이 1dp 구분선 (좌우 16dp 들여쓰기).
+ * 항목 "사이"에만 그린다 — 마지막 항목 아래는 그리지 않음.
+ * (DividerItemDecoration 은 offset 을 비워도 onDraw 에서 모든 항목 아래 선을 그려서 직접 구현)
+ */
+class NewsDivider(context: android.content.Context) : androidx.recyclerview.widget.RecyclerView.ItemDecoration() {
+    private val density = context.resources.displayMetrics.density
+    private val inset = (16 * density).toInt()
+    private val height = (1 * density).toInt().coerceAtLeast(1)
+    private val paint = android.graphics.Paint().apply { color = ContextCompat.getColor(context, R.color.ds_divider) }
+
+    private fun isLast(view: View, parent: androidx.recyclerview.widget.RecyclerView): Boolean {
+        val pos = parent.getChildAdapterPosition(view)
+        return pos == androidx.recyclerview.widget.RecyclerView.NO_POSITION || pos >= (parent.adapter?.itemCount ?: 0) - 1
     }
 
     override fun getItemOffsets(outRect: android.graphics.Rect, view: View, parent: androidx.recyclerview.widget.RecyclerView, state: androidx.recyclerview.widget.RecyclerView.State) {
-        // 마지막 항목 아래에는 구분선 없음
-        if (parent.getChildAdapterPosition(view) == (parent.adapter?.itemCount ?: 0) - 1) outRect.setEmpty()
-        else super.getItemOffsets(outRect, view, parent, state)
+        if (isLast(view, parent)) outRect.setEmpty() else outRect.set(0, 0, 0, height)
+    }
+
+    override fun onDraw(c: android.graphics.Canvas, parent: androidx.recyclerview.widget.RecyclerView, state: androidx.recyclerview.widget.RecyclerView.State) {
+        val left = parent.paddingLeft + inset
+        val right = parent.width - parent.paddingRight - inset
+        for (i in 0 until parent.childCount) {
+            val child = parent.getChildAt(i)
+            if (isLast(child, parent)) continue
+            val top = child.bottom + (child.layoutParams as android.view.ViewGroup.MarginLayoutParams).bottomMargin + child.translationY.toInt()
+            c.drawRect(left.toFloat(), top.toFloat(), right.toFloat(), (top + height).toFloat(), paint)
+        }
     }
 }
