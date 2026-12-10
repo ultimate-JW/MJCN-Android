@@ -58,7 +58,11 @@ class HomeFragment : Fragment() {
         b.rvDeadline.addItemDecoration(NewsDivider(requireContext()))
 
         b.btnProfile.setOnClickListener { nav.navigate(R.id.action_home_to_settings) }
-        b.btnNoti.setOnClickListener { showToast("새 알림이 없어요") }
+        b.btnNoti.setOnClickListener { nav.navigate(R.id.action_home_to_notifications) }
+        viewModel.unreadCount.observe(viewLifecycleOwner) { n ->
+            b.vNotiDot.visibility = if (n > 0) View.VISIBLE else View.GONE
+            b.btnNoti.contentDescription = if (n > 0) "알림, 읽지 않은 알림 ${n}개" else "알림"
+        }
         b.rowRemaining.setOnClickListener { nav.navigate(R.id.action_home_to_graduation) }
         b.btnTimetable.setOnClickListener { selectTab(R.id.myStudyFragment) }
         b.btnNewsAll.setOnClickListener { selectTab(R.id.newsFragment) }

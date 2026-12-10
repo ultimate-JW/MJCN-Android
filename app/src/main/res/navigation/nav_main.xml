@@ -44,6 +44,13 @@
             app:popEnterAnim="@anim/stay"
             app:popExitAnim="@anim/slide_out_right" />
         <action
+            android:id="@+id/action_home_to_notifications"
+            app:destination="@id/notificationsFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/stay"
+            app:popEnterAnim="@anim/stay"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
             android:id="@+id/action_home_to_themeDetail"
             app:destination="@id/themeDetailFragment"
             app:enterAnim="@anim/slide_in_right"
@@ -226,6 +233,26 @@
         <action
             android:id="@+id/action_notice_to_detail"
             app:destination="@id/noticeDetailFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/stay"
+            app:popEnterAnim="@anim/stay"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/notificationsFragment"
+        android:name="com.ultimatejw.mjcn.ui.main.notification.NotificationsFragment"
+        android:label="NotificationsFragment">
+        <action
+            android:id="@+id/action_notifications_to_noticeDetail"
+            app:destination="@id/noticeDetailFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/stay"
+            app:popEnterAnim="@anim/stay"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_notifications_to_infoDetail"
+            app:destination="@id/infoDetailFragment"
             app:enterAnim="@anim/slide_in_right"
             app:exitAnim="@anim/stay"
             app:popEnterAnim="@anim/stay"

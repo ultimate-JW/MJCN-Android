@@ -52,7 +52,11 @@ class HomeViewModel @Inject constructor(
     private val observeInfoBookmarks: ObserveInfoBookmarksUseCase,
     private val themeRepository: ThemeRepository,
     private val studyDataLoader: com.ultimatejw.mjcn.ui.main.study.StudyDataLoader,
+    private val notificationInbox: com.ultimatejw.mjcn.data.repository.NotificationInboxRepository,
 ) : ViewModel() {
+
+    private val _unreadCount = MutableLiveData(0)
+    val unreadCount: LiveData<Int> = _unreadCount
 
     private var rawNoticeList: List<Notice> = emptyList()
     private var rawInfoList: List<Info> = emptyList()
@@ -75,6 +79,7 @@ class HomeViewModel @Inject constructor(
         reloadUser()
         loadDashboard()
         loadStudy()
+        viewModelScope.launch { _unreadCount.value = notificationInbox.unreadCount() }
     }
 
     private fun loadStudy() {

@@ -94,4 +94,9 @@ object NetworkModule {
     @Provides
     fun provideCoursesApiService(retrofit: Retrofit): CoursesApiService =
         retrofit.create(CoursesApiService::class.java)
+
+    @Singleton
+    @Provides
+    fun provideNotificationApiService(retrofit: Retrofit): com.ultimatejw.mjcn.data.remote.NotificationApiService =
+        retrofit.create(com.ultimatejw.mjcn.data.remote.NotificationApiService::class.java)
 }
