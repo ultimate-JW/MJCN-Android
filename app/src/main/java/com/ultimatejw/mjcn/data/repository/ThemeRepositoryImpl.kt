@@ -1,5 +1,6 @@
 package com.ultimatejw.mjcn.data.repository
 
+import com.ultimatejw.mjcn.data.model.runCatchingCancellable
 import com.ultimatejw.mjcn.R
 import com.ultimatejw.mjcn.data.remote.MjcnApiService
 import com.ultimatejw.mjcn.data.remote.dto.RecommendScheduleDto
@@ -27,13 +28,13 @@ class ThemeRepositoryImpl @Inject constructor(
     private val apiService: MjcnApiService
 ) : ThemeRepository {
 
-    override suspend fun fetchThemes(): Result<List<Theme>> = runCatching {
+    override suspend fun fetchThemes(): Result<List<Theme>> = runCatchingCancellable {
         val response = apiService.getThemes(pageSize = 20)
         val body = response.body() ?: error("테마 목록 응답이 비어있습니다 (${response.code()})")
         body.results.map { it.toDomain() }
     }
 
-    override suspend fun fetchThemeDetail(id: Int): Result<ThemeDetailData> = runCatching {
+    override suspend fun fetchThemeDetail(id: Int): Result<ThemeDetailData> = runCatchingCancellable {
         val response = apiService.getThemeDetail(id)
         val body = response.body() ?: error("테마 상세 응답이 비어있습니다 (${response.code()})")
         ThemeDetailData(
@@ -66,7 +67,7 @@ class ThemeRepositoryImpl @Inject constructor(
         )
     }
 
-    override suspend fun fetchCourseRecommend(): Result<CourseRecommendSections> = runCatching {
+    override suspend fun fetchCourseRecommend(): Result<CourseRecommendSections> = runCatchingCancellable {
         val response = apiService.getCourseRecommendSections()
         val body = response.body() ?: error("수강신청 추천 응답이 비어있습니다 (${response.code()})")
         CourseRecommendSections(
@@ -107,7 +108,7 @@ class ThemeRepositoryImpl @Inject constructor(
         )
     }
 
-    override suspend fun fetchExchangeGuide(): Result<ExchangeGuide> = runCatching {
+    override suspend fun fetchExchangeGuide(): Result<ExchangeGuide> = runCatchingCancellable {
         val response = apiService.getExchangeGuide()
         val body = response.body() ?: error("교환학생 가이드 응답이 비어있습니다 (${response.code()})")
         ExchangeGuide(
@@ -125,7 +126,7 @@ class ThemeRepositoryImpl @Inject constructor(
         )
     }
 
-    override suspend fun fetchContestGuide(): Result<ContestGuide> = runCatching {
+    override suspend fun fetchContestGuide(): Result<ContestGuide> = runCatchingCancellable {
         val response = apiService.getContestGuide()
         val body = response.body() ?: error("공모전 가이드 응답이 비어있습니다 (${response.code()})")
         val cardById = (body.cards ?: emptyList()).associateBy { it.id }
@@ -150,7 +151,7 @@ class ThemeRepositoryImpl @Inject constructor(
         )
     }
 
-    override suspend fun fetchStudyTips(): Result<StudyTips> = runCatching {
+    override suspend fun fetchStudyTips(): Result<StudyTips> = runCatchingCancellable {
         val response = apiService.getStudyTips()
         val body = response.body() ?: error("학업 꿀팁 응답이 비어있습니다 (${response.code()})")
         StudyTips(

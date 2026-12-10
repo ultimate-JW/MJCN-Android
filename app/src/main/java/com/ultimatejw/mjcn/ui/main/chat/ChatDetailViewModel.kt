@@ -17,7 +17,9 @@ data class ChatDetailUiState(
     val messages: List<ChatMessage> = emptyList(),
     val isLoading: Boolean = false,
     val isSending: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    /** 전송 실패한 메시지 — 입력창에 되돌려 놓기 위함 */
+    val unsentText: String? = null
 )
 
 @HiltViewModel
@@ -27,6 +29,11 @@ class ChatDetailViewModel @Inject constructor(
 
     private val _uiState = MutableLiveData(ChatDetailUiState())
     val uiState: LiveData<ChatDetailUiState> = _uiState
+
+    /** 화면에서 오류를 한 번 표시한 뒤 호출 (같은 오류가 반복 표시되지 않도록) */
+    fun consumeError() {
+        _uiState.value?.takeIf { it.error != null }?.let { _uiState.value = it.copy(error = null) }
+    }
 
     fun loadRoom(sessionId: String) {
         if (sessionId.isBlank()) return
@@ -87,10 +94,27 @@ class ChatDetailViewModel @Inject constructor(
                     }
                 },
                 onFailure = { e ->
-                    _uiState.value = _uiState.value!!.copy(isSending = false, error = e.message)
+                    // 보낸 것처럼 보이던 임시 메시지를 제거하고 입력창에 되돌려 놓는다
+                    var newRoomId: String? = roomId
+                    if (isNewRoom) {
+                        // 첫 메시지 실패 시 서버에 빈 채팅방이 남지 않도록 정리
+                        chatRepository.deleteChatRoom(roomId)
+                        newRoomId = null
+                    }
+                    _uiState.value = _uiState.value!!.copy(
+                        roomId = newRoomId,
+                        messages = _uiState.value!!.messages.filterNot { it.id == userMsg.id },
+                        isSending = false,
+                        error = e.message,
+                        unsentText = content
+                    )
                 }
             )
         }
+    }
+
+    fun consumeUnsentText() {
+        _uiState.value?.takeIf { it.unsentText != null }?.let { _uiState.value = it.copy(unsentText = null) }
     }
 
     fun deleteRoom(onDeleted: () -> Unit) {

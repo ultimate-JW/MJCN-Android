@@ -1,5 +1,6 @@
 package com.ultimatejw.mjcn.data.repository
 
+import com.ultimatejw.mjcn.data.model.runCatchingCancellable
 import com.ultimatejw.mjcn.data.remote.MjcnApiService
 import com.ultimatejw.mjcn.data.remote.dto.InformationListItemDto
 import com.ultimatejw.mjcn.domain.model.Info
@@ -21,7 +22,7 @@ class InfoRepositoryImpl @Inject constructor(
         view: String?,
         category: String?,
         q: String?
-    ): Result<InfoPage> = runCatching {
+    ): Result<InfoPage> = runCatchingCancellable {
         val response = apiService.getInformations(
             page = page,
             pageSize = pageSize,

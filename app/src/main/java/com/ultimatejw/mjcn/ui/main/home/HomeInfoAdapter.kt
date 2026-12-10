@@ -1,5 +1,6 @@
 package com.ultimatejw.mjcn.ui.main.home
 
+import com.ultimatejw.mjcn.utils.formatDday
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -32,8 +33,8 @@ class HomeInfoAdapter(
         fun bind(item: Info) {
             binding.tvCategory.text = item.category
             binding.tvTitle.text = item.title
-            binding.tvDday.text = "D-${item.dday}"
-            binding.tvGroup.text = if (item.isGroup) "팀/개인" else "개인"
+            binding.tvDday.text = formatDday(item.dday)
+            binding.tvGroup.text = item.team
             binding.btnBookmark.setBackgroundResource(
                 if (item.isBookmarked) R.drawable.ic_bookmark_filled else R.drawable.ic_bookmark
             )

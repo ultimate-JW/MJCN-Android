@@ -1,5 +1,6 @@
 package com.ultimatejw.mjcn.ui.main.info
 
+import com.ultimatejw.mjcn.utils.showToast
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -60,6 +61,10 @@ class InfoFragment : Fragment() {
 
     private fun observeState() {
         viewModel.uiState.observe(viewLifecycleOwner) { state ->
+            state.error?.let {
+                showToast("정보를 불러오지 못했어요. 네트워크 상태를 확인해 주세요.")
+                viewModel.consumeError()
+            }
             infoAdapter.submitList(state.infos)
             binding.tvTotalCount.text =
                 getString(R.string.info_total_count_format, state.totalCount)

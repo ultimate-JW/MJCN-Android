@@ -1,5 +1,6 @@
 package com.ultimatejw.mjcn.ui.main.chat
 
+import com.ultimatejw.mjcn.utils.showToast
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -89,6 +90,10 @@ class ChatFragment : Fragment() {
 
     private fun observeUiState() {
         viewModel.uiState.observe(viewLifecycleOwner) { state ->
+            state.error?.let {
+                showToast("대화 목록을 불러오지 못했어요. 네트워크 상태를 확인해 주세요.")
+                viewModel.consumeError()
+            }
             val hasAnySession = state.totalCount > 0
             binding.scrollChips.isVisible = hasAnySession
             binding.tvChatEmpty.isVisible = state.sessions.isEmpty() && !state.isLoading

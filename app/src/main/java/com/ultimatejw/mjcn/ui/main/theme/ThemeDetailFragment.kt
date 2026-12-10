@@ -1,5 +1,7 @@
 package com.ultimatejw.mjcn.ui.main.theme
 
+import com.ultimatejw.mjcn.utils.openUrlSafely
+import com.ultimatejw.mjcn.utils.formatDday
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
@@ -440,7 +442,7 @@ class ThemeDetailFragment : Fragment() {
         val regularFont = ResourcesCompat.getFont(ctx, R.font.pretendard_regular)
 
         val tvDday = TextView(ctx).apply {
-            text = "D-${card.dday}"
+            text = formatDday(card.dday)
             textSize = 11f
             typeface = semiBoldFont
             setTextColor(Color.WHITE)
@@ -499,7 +501,7 @@ class ThemeDetailFragment : Fragment() {
                 (46 * dp).toInt()
             ).apply { topMargin = (10 * dp).toInt() }
             setOnClickListener {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(card.url)))
+                requireContext().openUrlSafely(card.url)
             }
         }
         val tvLabel = TextView(ctx).apply {
@@ -599,7 +601,7 @@ class ThemeDetailFragment : Fragment() {
             (btnLayout.getChildAt(0) as? TextView)?.text = item.title
             btnLayout.setOnClickListener {
                 item.externalUrl?.let { url ->
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                    requireContext().openUrlSafely(url)
                 }
             }
         }

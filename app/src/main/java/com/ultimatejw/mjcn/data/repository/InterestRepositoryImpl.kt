@@ -1,5 +1,6 @@
 package com.ultimatejw.mjcn.data.repository
 
+import com.ultimatejw.mjcn.data.model.runCatchingCancellable
 import com.ultimatejw.mjcn.data.remote.InterestApiService
 import com.ultimatejw.mjcn.data.remote.dto.interest.InterestRequest
 import com.ultimatejw.mjcn.domain.repository.InterestRepository
@@ -9,7 +10,7 @@ class InterestRepositoryImpl @Inject constructor(
     private val interestApiService: InterestApiService
 ) : InterestRepository {
 
-    override suspend fun createInterest(category: String, customText: String): Result<Unit> = runCatching {
+    override suspend fun createInterest(category: String, customText: String): Result<Unit> = runCatchingCancellable {
         val response = interestApiService.createInterest(
             InterestRequest(category = category, customText = customText)
         )
@@ -18,14 +19,14 @@ class InterestRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun deleteInterest(id: Int): Result<Unit> = runCatching {
+    override suspend fun deleteInterest(id: Int): Result<Unit> = runCatchingCancellable {
         val response = interestApiService.deleteInterest(id)
         if (!response.isSuccessful) {
             throw AuthApiException(response.code(), response.errorBody()?.string().orEmpty())
         }
     }
 
-    override suspend fun listInterests(): Result<List<Pair<Int, String>>> = runCatching {
+    override suspend fun listInterests(): Result<List<Pair<Int, String>>> = runCatchingCancellable {
         val response = interestApiService.listInterests()
         if (!response.isSuccessful) {
             throw AuthApiException(response.code(), response.errorBody()?.string().orEmpty())
@@ -36,7 +37,7 @@ class InterestRepositoryImpl @Inject constructor(
         } ?: emptyList<Pair<Int, String>>()
     }
 
-    override suspend fun countInterests(): Result<Int> = runCatching {
+    override suspend fun countInterests(): Result<Int> = runCatchingCancellable {
         val response = interestApiService.listInterests()
         if (!response.isSuccessful) {
             throw AuthApiException(response.code(), response.errorBody()?.string().orEmpty())

@@ -1,5 +1,6 @@
 package com.ultimatejw.mjcn.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.ultimatejw.mjcn.domain.model.Info
@@ -15,7 +16,9 @@ data class InfoEntity(
     val url: String = "",
     val startDate: String? = null,
     val endDate: String? = null,
-    val isBookmarked: Boolean = false
+    val isBookmarked: Boolean = false,
+    /** 북마크한 시각 (정렬용) */
+    @ColumnInfo(defaultValue = "0") val bookmarkedAt: Long = 0L
 ) {
     fun toDomain() = Info(
         id = id,

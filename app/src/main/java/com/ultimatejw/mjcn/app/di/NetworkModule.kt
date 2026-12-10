@@ -1,5 +1,7 @@
 package com.ultimatejw.mjcn.app.di
 
+import com.ultimatejw.mjcn.BuildConfig
+import java.util.concurrent.TimeUnit
 import com.ultimatejw.mjcn.data.remote.AuthApiService
 import com.ultimatejw.mjcn.data.remote.CourseHistoryApiService
 import com.ultimatejw.mjcn.data.remote.CoursesApiService
@@ -26,7 +28,9 @@ object NetworkModule {
     @Provides
     fun provideLoggingInterceptor(): HttpLoggingInterceptor =
         HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BODY
+            // 릴리스 빌드에서는 비밀번호·토큰이 logcat에 남지 않도록 로깅 끔
+            level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY
+                    else HttpLoggingInterceptor.Level.NONE
         }
 
     @Singleton
@@ -41,13 +45,17 @@ object NetworkModule {
             .addInterceptor(authInterceptor)
             .addInterceptor(loggingInterceptor)
             .authenticator(tokenRefreshAuthenticator)
+            // AI 채팅 응답은 10초(기본값)를 넘길 수 있음
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(90, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
             .build()
 
     @Singleton
     @Provides
     fun provideRetrofit(okHttpClient: OkHttpClient): Retrofit =
         Retrofit.Builder()
-            .baseUrl("http://3.34.185.127:8000/")
+            .baseUrl(BuildConfig.BASE_URL)
             .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
             .build()

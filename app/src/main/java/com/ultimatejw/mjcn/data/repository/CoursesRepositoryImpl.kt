@@ -1,5 +1,6 @@
 package com.ultimatejw.mjcn.data.repository
 
+import com.ultimatejw.mjcn.data.model.runCatchingCancellable
 import com.ultimatejw.mjcn.data.remote.CoursesApiService
 import com.ultimatejw.mjcn.data.remote.dto.course.CourseListDto
 import com.ultimatejw.mjcn.data.remote.dto.course.CourseOfferingDto
@@ -16,7 +17,7 @@ class CoursesRepositoryImpl @Inject constructor(
         category: String?,
         page: Int,
         pageSize: Int
-    ): Result<PaginatedDto<CourseListDto>> = runCatching {
+    ): Result<PaginatedDto<CourseListDto>> = runCatchingCancellable {
         val response = api.getCourses(query = query, category = category, page = page, pageSize = pageSize)
         if (!response.isSuccessful) {
             throw AuthApiException(response.code(), response.errorBody()?.string().orEmpty())
@@ -30,7 +31,7 @@ class CoursesRepositoryImpl @Inject constructor(
         semester: Int?,
         page: Int,
         pageSize: Int
-    ): Result<PaginatedDto<CourseOfferingDto>> = runCatching {
+    ): Result<PaginatedDto<CourseOfferingDto>> = runCatchingCancellable {
         val response = api.getCourseOfferings(
             query = query,
             year = year,

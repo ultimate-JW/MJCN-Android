@@ -1,5 +1,7 @@
 package com.ultimatejw.mjcn.ui.auth.signup
 
+import com.ultimatejw.mjcn.data.mapper.toUser
+import com.ultimatejw.mjcn.domain.repository.UserRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.JsonArray
@@ -66,8 +68,14 @@ class SignUpViewModel @Inject constructor(
     private val courseHistoryRepository: CourseHistoryRepository,
     private val currentCourseRepository: CurrentCourseRepository,
     private val coursesRepository: CoursesRepository,
-    private val tokenStore: TokenStore
+    private val tokenStore: TokenStore,
+    private val userRepository: UserRepository,
 ) : ViewModel() {
+
+    // 온보딩 저장 재시도 시 중복 생성 방지용 — 이미 서버에 저장된 항목 기록
+    private val savedInterestLabels = mutableSetOf<String>()
+    private val savedCourseKeys = mutableSetOf<String>()
+    private val savedOfferingIds = mutableSetOf<Int>()
 
     // Step 1
     var name: String = ""
@@ -114,12 +122,17 @@ class SignUpViewModel @Inject constructor(
             val liberalDeferreds = liberalCategories.map { cat ->
                 async { coursesRepository.searchCourses(query = q, category = cat, pageSize = 300) }
             }
+            var anySuccess = false
             val combined = buildList {
-                majorDeferred.await().onSuccess { addAll(it.results.map { dto -> dto.toCourse() }) }
-                electiveDeferred.await().onSuccess { addAll(it.results.map { dto -> dto.toCourse() }) }
-                liberalDeferreds.forEach { it.await().onSuccess { res -> addAll(res.results.map { dto -> dto.toCourse() }) } }
+                (listOf(majorDeferred, electiveDeferred) + liberalDeferreds).forEach { d ->
+                    d.await().onSuccess { res ->
+                        anySuccess = true
+                        addAll(res.results.map { dto -> dto.toCourse() })
+                    }
+                }
             }
-            if (combined.isNotEmpty()) _courseSearchResults.value = combined
+            // 검색 결과 0건도 반영 (예전엔 이전 결과가 그대로 남았음). 전부 실패한 경우만 유지.
+            if (anySuccess) _courseSearchResults.value = combined
         }
     }
 
@@ -130,14 +143,17 @@ class SignUpViewModel @Inject constructor(
             val q = query.takeIf { it.isNotBlank() }
             val allOfferings = mutableListOf<CourseOfferingDto>()
             var page = 1
+            var anySuccess = false
             while (true) {
                 val result = coursesRepository.searchOfferings(query = q, page = page, pageSize = 300)
                 val data = result.getOrNull() ?: break
+                anySuccess = true
                 allOfferings.addAll(data.results)
                 if (data.next == null) break
                 page++
             }
-            if (allOfferings.isNotEmpty()) {
+            // 검색 결과 0건도 반영. 첫 요청부터 실패한 경우만 이전 결과 유지.
+            if (anySuccess) {
                 _offeringSearchResults.value = allOfferings.map { it.toCourse() }
             }
         }
@@ -444,6 +460,14 @@ class SignUpViewModel @Inject constructor(
         viewModelScope.launch {
             _isStepSaveLoading.value = true
             try {
+                // 0) 연도·학기 누락 과목은 예전엔 조용히 버려졌음 → 저장 전에 알림
+                val missing = selectedCourses.filter { it.year == null || it.semester == null }
+                if (missing.isNotEmpty()) {
+                    _stepSaveResult.send(StepSaveResult.Failure(5,
+                        "수강 연도·학기를 선택하지 않은 과목이 있어요: ${missing.joinToString { it.name }}"))
+                    return@launch
+                }
+
                 // 1) Step1 + Step2 → PATCH /profile/
                 val (gradYear, gradMonth) = parseGraduationTerm(graduationTerm)
                 val combinedMajor = listOf(college, department, major)
@@ -468,17 +492,22 @@ class SignUpViewModel @Inject constructor(
                     val isOther = label == OTHER_INTEREST_LABEL
                     val category = if (isOther) "기타" else label
                     val customText = if (isOther) otherInterestText.trim() else ""
+                    val key = "$category|$customText"
+                    if (key in savedInterestLabels) continue
                     val r = interestRepository.createInterest(category, customText)
                     if (r.isFailure) {
                         emitFailure(r.exceptionOrNull()!!, "관심분야 저장에 실패했습니다.")
                         return@launch
                     }
+                    savedInterestLabels += key
                 }
 
                 // 3) Step4 → POST /course-history/ (year+semester 입력된 과목만)
                 for (course in selectedCourses) {
                     val year = course.year ?: continue
                     val semester = course.semester ?: continue
+                    val key = "${course.courseCode}|$year|$semester"
+                    if (key in savedCourseKeys) continue
                     val r = courseHistoryRepository.createCourseHistory(
                         courseCode = course.courseCode,
                         year = year,
@@ -489,22 +518,29 @@ class SignUpViewModel @Inject constructor(
                         emitFailure(r.exceptionOrNull()!!, "수강이력 저장에 실패했습니다.")
                         return@launch
                     }
+                    savedCourseKeys += key
                 }
 
                 // 4) Step5 → POST /current-courses/ (offeringId 있는 과목만)
                 for (course in selectedCurrentCourses) {
                     val offeringId = course.offeringId ?: continue
+                    if (offeringId in savedOfferingIds) continue
                     val r = currentCourseRepository.createCurrentCourse(offeringId)
                     if (r.isFailure) {
                         emitFailure(r.exceptionOrNull()!!, "현재 수강과목 저장에 실패했습니다.")
                         return@launch
                     }
+                    savedOfferingIds += offeringId
                 }
 
                 // 5) 온보딩 완료 마킹
                 profileRepository.patchProfile(isOnboardingCompleted = true)
                     .onSuccess {
                         tokenStore.setOnboardingCompleted(true)
+                        // 가입 직후 설정/홈 화면이 비어 보이지 않도록 로컬 사용자 저장
+                        profileRepository.getProfile().onSuccess { profile ->
+                            userRepository.saveUser(profile.toUser(email))
+                        }
                         _stepSaveResult.send(StepSaveResult.Success(step = 5))
                     }
                     .onFailure { t ->

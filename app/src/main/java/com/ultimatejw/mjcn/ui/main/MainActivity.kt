@@ -42,6 +42,8 @@ class MainActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             viewModel.sessionExpiredFlow.collect {
+                // 토큰만이 아니라 로그인 플래그·로컬 사용자까지 정리해야 다음 실행 때 메인→401→로그인 튕김이 없음
+                viewModel.logout()
                 val intent = Intent(this@MainActivity, AuthActivity::class.java).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 }

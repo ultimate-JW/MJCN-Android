@@ -1,5 +1,7 @@
 package com.ultimatejw.mjcn.data.remote.interceptor
 
+import com.ultimatejw.mjcn.BuildConfig
+import java.util.concurrent.TimeUnit
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.ultimatejw.mjcn.data.local.TokenStore
@@ -14,14 +16,17 @@ import okhttp3.Route
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private const val BASE_URL = "http://3.34.185.127:8000/"
+
 
 @Singleton
 class TokenRefreshAuthenticator @Inject constructor(
     private val tokenStore: TokenStore
 ) : Authenticator {
 
-    private val refreshClient = OkHttpClient()
+    private val refreshClient = OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(15, TimeUnit.SECONDS)
+        .build()
     private val gson = Gson()
 
     override fun authenticate(route: Route?, response: Response): Request? {
@@ -45,13 +50,14 @@ class TokenRefreshAuthenticator @Inject constructor(
                 return null
             }
 
-            val newAccess = doRefresh(refreshToken) ?: run {
+            val (newAccess, rotatedRefresh) = doRefresh(refreshToken) ?: run {
                 runBlocking { tokenStore.clearTokens() }
                 tokenStore.notifySessionExpired()
                 return null
             }
 
-            runBlocking { tokenStore.saveTokens(newAccess, null) }
+            // refresh 토큰은 그대로 유지 (null을 넘기면 메모리 캐시가 지워져 다음 갱신 때 강제 로그아웃됨)
+            runBlocking { tokenStore.saveTokens(newAccess, rotatedRefresh ?: refreshToken) }
 
             return response.request.newBuilder()
                 .header("Authorization", "Bearer $newAccess")
@@ -59,18 +65,21 @@ class TokenRefreshAuthenticator @Inject constructor(
         }
     }
 
-    private fun doRefresh(refreshToken: String): String? {
+    /** 성공 시 (새 access, 서버가 회전시킨 경우 새 refresh) */
+    private fun doRefresh(refreshToken: String): Pair<String, String?>? {
         val body = gson.toJson(mapOf("refresh" to refreshToken))
             .toRequestBody("application/json".toMediaType())
         val request = Request.Builder()
-            .url("${BASE_URL}api/v1/accounts/token/refresh/")
+            .url("${BuildConfig.BASE_URL}api/v1/accounts/token/refresh/")
             .post(body)
             .build()
         return try {
             refreshClient.newCall(request).execute().use { resp ->
                 if (!resp.isSuccessful) return null
-                gson.fromJson(resp.body?.string(), JsonObject::class.java)
-                    ?.get("access")?.asString
+                val json = gson.fromJson(resp.body?.string(), JsonObject::class.java) ?: return null
+                val access = json.get("access")?.takeIf { !it.isJsonNull }?.asString ?: return null
+                val refresh = json.get("refresh")?.takeIf { !it.isJsonNull }?.asString
+                access to refresh
             }
         } catch (e: Exception) {
             null

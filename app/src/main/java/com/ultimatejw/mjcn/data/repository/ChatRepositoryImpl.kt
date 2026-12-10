@@ -1,5 +1,6 @@
 package com.ultimatejw.mjcn.data.repository
 
+import com.ultimatejw.mjcn.data.model.runCatchingCancellable
 import com.ultimatejw.mjcn.data.remote.MjcnApiService
 import com.ultimatejw.mjcn.data.remote.dto.ChatMessageCreateDto
 import com.ultimatejw.mjcn.data.remote.dto.ChatMessageDto
@@ -18,19 +19,27 @@ class ChatRepositoryImpl @Inject constructor(
     private val apiService: MjcnApiService
 ) : ChatRepository {
 
-    override suspend fun getChatRooms(): Result<List<ChatSession>> = runCatching {
-        val response = apiService.getChatRooms()
-        val body = response.body() ?: error("채팅방 목록 응답이 비어있습니다 (${response.code()})")
-        body.results.map { it.toDomain() }
+    override suspend fun getChatRooms(): Result<List<ChatSession>> = runCatchingCancellable {
+        // 첫 페이지만 받던 문제 수정: next 가 없을 때까지 모든 페이지 로드 (안전장치 20페이지)
+        val all = mutableListOf<ChatSession>()
+        var page = 1
+        while (page <= 20) {
+            val response = apiService.getChatRooms(page)
+            val body = response.body() ?: error("채팅방 목록 응답이 비어있습니다 (${response.code()})")
+            all += body.results.map { it.toDomain() }
+            if (body.next == null) break
+            page++
+        }
+        all
     }
 
-    override suspend fun createChatRoom(): Result<ChatSession> = runCatching {
+    override suspend fun createChatRoom(): Result<ChatSession> = runCatchingCancellable {
         val response = apiService.createChatRoom()
         val body = response.body() ?: error("채팅방 생성 실패 (${response.code()})")
         body.toDomain()
     }
 
-    override suspend fun getChatRoomDetail(id: String): Result<ChatRoomDetail> = runCatching {
+    override suspend fun getChatRoomDetail(id: String): Result<ChatRoomDetail> = runCatchingCancellable {
         val response = apiService.getChatRoomDetail(id)
         val body = response.body() ?: error("채팅방 상세 응답이 비어있습니다 (${response.code()})")
         ChatRoomDetail(
@@ -41,12 +50,12 @@ class ChatRepositoryImpl @Inject constructor(
         )
     }
 
-    override suspend fun deleteChatRoom(id: String): Result<Unit> = runCatching {
+    override suspend fun deleteChatRoom(id: String): Result<Unit> = runCatchingCancellable {
         val response = apiService.deleteChatRoom(id)
         if (!response.isSuccessful) error("삭제 실패 (${response.code()})")
     }
 
-    override suspend fun sendMessage(roomId: String, content: String): Result<ChatMessage> = runCatching {
+    override suspend fun sendMessage(roomId: String, content: String): Result<ChatMessage> = runCatchingCancellable {
         val response = apiService.sendChatMessage(roomId, ChatMessageCreateDto(content = content))
         val body = response.body() ?: error("메시지 전송 실패 (${response.code()})")
         body.toDomain()

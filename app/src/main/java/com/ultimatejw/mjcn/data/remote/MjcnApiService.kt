@@ -63,7 +63,7 @@ interface MjcnApiService {
     suspend fun getInformationDetail(@Path("id") id: String): Response<InformationDetailDto>
 
     @GET("api/v1/chat/rooms/")
-    suspend fun getChatRooms(): Response<PaginatedChatRoomDto>
+    suspend fun getChatRooms(@Query("page") page: Int = 1): Response<PaginatedChatRoomDto>
 
     @POST("api/v1/chat/rooms/")
     suspend fun createChatRoom(): Response<ChatRoomListDto>

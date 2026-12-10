@@ -15,8 +15,8 @@ class MainViewModel @Inject constructor(
 
     val sessionExpiredFlow: SharedFlow<Unit> = tokenStore.sessionExpiredFlow
 
+    /** 토큰·로그인 플래그·로컬 사용자·북마크 전부 정리 (UserRepository.logout 참고) */
     suspend fun logout() {
         logoutUseCase()
-        tokenStore.clearTokens()
     }
 }

@@ -1,5 +1,6 @@
 package com.ultimatejw.mjcn.ui.main.notice
 
+import com.ultimatejw.mjcn.utils.openUrlSafely
 import android.animation.ValueAnimator
 import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
@@ -179,9 +180,7 @@ class NoticeDetailFragment : Fragment() {
             currentUrl = notice.url
             binding.btnOriginalLink.visibility = View.VISIBLE
             binding.btnOriginalLink.setOnClickListener {
-                val intent = android.content.Intent(android.content.Intent.ACTION_VIEW,
-                    android.net.Uri.parse(currentUrl))
-                startActivity(intent)
+                requireContext().openUrlSafely(currentUrl)
             }
         } else {
             binding.btnOriginalLink.visibility = View.GONE

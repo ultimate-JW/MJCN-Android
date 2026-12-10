@@ -1,5 +1,6 @@
 package com.ultimatejw.mjcn.ui.main.notice
 
+import com.ultimatejw.mjcn.utils.showToast
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -61,6 +62,10 @@ class NoticeFragment : Fragment() {
 
     private fun observeState() {
         viewModel.uiState.observe(viewLifecycleOwner) { state ->
+            state.error?.let {
+                showToast("공지를 불러오지 못했어요. 네트워크 상태를 확인해 주세요.")
+                viewModel.consumeError()
+            }
             noticeAdapter.submitList(state.notices)
             binding.tvTotalCount.text =
                 getString(R.string.notice_total_count_format, state.totalCount)

@@ -27,7 +27,7 @@ class BookmarkRepositoryImpl @Inject constructor(
         if (notice.isBookmarked) {
             noticeDao.updateBookmark(notice.id, false)
         } else {
-            noticeDao.insert(notice.toEntity().copy(isBookmarked = true))
+            noticeDao.insert(notice.toEntity().copy(isBookmarked = true, bookmarkedAt = System.currentTimeMillis()))
         }
     }
 
@@ -35,7 +35,7 @@ class BookmarkRepositoryImpl @Inject constructor(
         if (info.isBookmarked) {
             infoDao.updateBookmark(info.id, false)
         } else {
-            infoDao.insert(info.toEntity().copy(isBookmarked = true))
+            infoDao.insert(info.toEntity().copy(isBookmarked = true, bookmarkedAt = System.currentTimeMillis()))
         }
     }
 }

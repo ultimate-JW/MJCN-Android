@@ -38,6 +38,11 @@ class NoticeViewModel @Inject constructor(
     private val _uiState = MutableLiveData(NoticeUiState())
     val uiState: LiveData<NoticeUiState> = _uiState
 
+    /** 화면에서 오류를 한 번 표시한 뒤 호출 (같은 오류가 반복 표시되지 않도록) */
+    fun consumeError() {
+        _uiState.value?.takeIf { it.error != null }?.let { _uiState.value = it.copy(error = null) }
+    }
+
     private var currentPage = 0
     private var loadJob: Job? = null
     private var searchJob: Job? = null
@@ -145,7 +150,7 @@ class NoticeViewModel @Inject constructor(
                 val updated = _uiState.value!!.notices.map {
                     it.copy(isBookmarked = it.id in ids)
                 }
-                _uiState.postValue(
+                _uiState.value = (
                     _uiState.value!!.copy(
                         bookmarkedNoticeIds = ids,
                         notices = updated

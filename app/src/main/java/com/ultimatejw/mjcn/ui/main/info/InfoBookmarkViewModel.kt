@@ -30,7 +30,7 @@ class InfoBookmarkViewModel @Inject constructor(
         viewModelScope.launch {
             observeInfoBookmarks().collect { bookmarks ->
                 val category = _uiState.value?.selectedCategory ?: "전체"
-                _uiState.postValue(
+                _uiState.value = (
                     InfoBookmarkUiState(
                         allBookmarks = bookmarks,
                         filtered = filter(bookmarks, category),

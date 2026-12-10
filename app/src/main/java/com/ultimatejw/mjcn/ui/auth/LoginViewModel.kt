@@ -1,12 +1,13 @@
 package com.ultimatejw.mjcn.ui.auth
 
+import com.ultimatejw.mjcn.data.mapper.toUser
+import com.ultimatejw.mjcn.data.model.runCatchingCancellable
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ultimatejw.mjcn.data.local.TokenStore
 import com.ultimatejw.mjcn.data.repository.AuthApiException
-import com.ultimatejw.mjcn.domain.model.User
 import com.ultimatejw.mjcn.domain.repository.AuthRepository
 import com.ultimatejw.mjcn.domain.repository.ProfileRepository
 import com.ultimatejw.mjcn.domain.repository.UserRepository
@@ -102,26 +103,7 @@ class LoginViewModel @Inject constructor(
     private suspend fun determineResumeTarget(): LoginEvent {
         val profile = profileRepository.getProfile().getOrNull()
         if (profile != null) {
-            runCatching {
-                userRepository.saveUser(
-                    User(
-                        id = "",
-                        name = profile.name ?: "",
-                        email = email,
-                        grade = profile.grade ?: 0,
-                        semester = profile.semester ?: 0,
-                        graduationYear = profile.graduationYear,
-                        interests = profile.interests?.map { dto ->
-                            if (dto.category == "기타" && !dto.customText.isNullOrBlank()) dto.customText
-                            else dto.category
-                        } ?: emptyList(),
-                        entranceYear = profile.admissionYear,
-                        major = profile.major?.split(" · ")?.lastOrNull()?.trim(),
-                        graduationDate = if (profile.graduationYear != null && profile.graduationMonth != null)
-                            "${profile.graduationYear}년 ${profile.graduationMonth}월" else null
-                    )
-                )
-            }
+            runCatchingCancellable { userRepository.saveUser(profile.toUser(email)) }
         }
         if (profile?.isOnboardingCompleted == true) {
             tokenStore.setOnboardingCompleted(true)

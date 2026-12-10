@@ -1,5 +1,6 @@
 package com.ultimatejw.mjcn.ui.main.settings
 
+import com.ultimatejw.mjcn.data.mapper.toUser
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ultimatejw.mjcn.data.remote.dto.course.CourseListDto
@@ -196,12 +197,17 @@ class ProfileEditViewModel @Inject constructor(
             val liberalDeferreds = liberalCategories.map { cat ->
                 async { coursesRepository.searchCourses(query = q, category = cat, pageSize = 300) }
             }
+            var anySuccess = false
             val combined = buildList {
-                majorDeferred.await().onSuccess { addAll(it.results.map { dto -> dto.toCourse() }) }
-                electiveDeferred.await().onSuccess { addAll(it.results.map { dto -> dto.toCourse() }) }
-                liberalDeferreds.forEach { it.await().onSuccess { res -> addAll(res.results.map { dto -> dto.toCourse() }) } }
+                (listOf(majorDeferred, electiveDeferred) + liberalDeferreds).forEach { d ->
+                    d.await().onSuccess { res ->
+                        anySuccess = true
+                        addAll(res.results.map { dto -> dto.toCourse() })
+                    }
+                }
             }
-            if (combined.isNotEmpty()) _courseSearchResults.value = combined
+            // 검색 결과 0건도 반영 (예전엔 이전 결과가 그대로 남았음). 전부 실패한 경우만 유지.
+            if (anySuccess) _courseSearchResults.value = combined
         }
     }
 
@@ -214,7 +220,8 @@ class ProfileEditViewModel @Inject constructor(
     }
 
     // ── Course history prefill ───────────────────────────────────────────────
-    private val originalCourseHistoryIds = mutableListOf<Int>()
+    /** (서버 id, 비교 키) — 변경분 계산용 */
+    private var originalCourseHistory: List<Pair<Int, String>> = emptyList()
 
     private val _courseHistoryLoaded = MutableStateFlow(false)
     val courseHistoryLoaded: StateFlow<Boolean> = _courseHistoryLoaded.asStateFlow()
@@ -224,9 +231,10 @@ class ProfileEditViewModel @Inject constructor(
         viewModelScope.launch {
             profileRepository.getProfile().onSuccess { profile ->
                 selectedCourseHistory.clear()
-                originalCourseHistoryIds.clear()
+                originalCourseHistory = profile.courseHistories.orEmpty().map { dto ->
+                    dto.id to "${dto.courseCode}|${dto.year}|${dto.semester}|${dto.gradeReceived.orEmpty()}"
+                }
                 profile.courseHistories?.forEach { dto ->
-                    originalCourseHistoryIds.add(dto.id)
                     selectedCourseHistory.add(
                         SelectedCourse(
                             name = dto.courseName,
@@ -424,17 +432,28 @@ class ProfileEditViewModel @Inject constructor(
         viewModelScope.launch {
             _isSaving.value = true
             try {
-                // 기존 관심분야 전체 삭제
-                val existing = interestRepository.listInterests().getOrElse { emptyList() }
-                for ((id, _) in existing) {
+                // 변경분만 반영 (예전: 전부 삭제 후 재생성 → 중간 실패 시 기존 관심분야 유실)
+                val existingResult = interestRepository.listInterests()
+                if (existingResult.isFailure) {
+                    _saveResult.send(ProfileSaveResult.Failure("관심분야를 불러오지 못했습니다. 다시 시도해 주세요."))
+                    return@launch
+                }
+                val existing = existingResult.getOrThrow()
+                fun labelOf(sel: String) = if (sel == OTHER_INTEREST_LABEL) otherInterestText.trim() else sel
+                val desiredLabels = selectedInterests.map(::labelOf).toSet()
+                val existingLabels = existing.map { it.second }.toSet()
+                // 1) 해제된 것만 삭제
+                for ((id, label) in existing) {
+                    if (label in desiredLabels) continue
                     val result = interestRepository.deleteInterest(id)
                     if (result.isFailure) {
                         _saveResult.send(ProfileSaveResult.Failure(result.exceptionOrNull()?.message ?: "기존 관심분야 삭제에 실패했습니다."))
                         return@launch
                     }
                 }
-                // 선택된 관심분야 저장
+                // 2) 새로 선택된 것만 생성
                 for (label in selectedInterests) {
+                    if (labelOf(label) in existingLabels) continue
                     val isOther = label == OTHER_INTEREST_LABEL
                     val result = interestRepository.createInterest(
                         category = if (isOther) "기타" else label,
@@ -458,14 +477,26 @@ class ProfileEditViewModel @Inject constructor(
         viewModelScope.launch {
             _isSaving.value = true
             try {
-                for (id in originalCourseHistoryIds) {
+                val missing = selectedCourseHistory.filter { it.year == null || it.semester == null }
+                if (missing.isNotEmpty()) {
+                    _saveResult.send(ProfileSaveResult.Failure(
+                        "수강 연도·학기를 선택하지 않은 과목이 있어요: ${missing.joinToString { it.name }}"
+                    ))
+                    return@launch
+                }
+                // 변경분만 반영 (예전: 전부 삭제 후 재생성 → 중간 실패 시 수강이력 유실)
+                val desired = selectedCourseHistory.associateBy { it.historyKey() }
+                val originalKeys = originalCourseHistory.map { it.second }.toSet()
+                for ((id, key) in originalCourseHistory) {
+                    if (key in desired) continue
                     val result = courseHistoryRepository.deleteCourseHistory(id)
                     if (result.isFailure) {
                         _saveResult.send(ProfileSaveResult.Failure(result.exceptionOrNull()?.message ?: "수강이력 저장에 실패했습니다."))
                         return@launch
                     }
                 }
-                for (course in selectedCourseHistory) {
+                for ((key, course) in desired) {
+                    if (key in originalKeys) continue
                     val year = course.year ?: continue
                     val semester = course.semester ?: continue
                     val result = courseHistoryRepository.createCourseHistory(
@@ -479,10 +510,11 @@ class ProfileEditViewModel @Inject constructor(
                         return@launch
                     }
                 }
-                originalCourseHistoryIds.clear()
                 refreshUserFromProfile()
                 _saveResult.send(ProfileSaveResult.Success)
             } finally {
+                // 성공/실패와 무관하게 서버 기준으로 원본을 다시 맞춰 재시도 시 중복 생성 방지
+                reloadOriginals()
                 _isSaving.value = false
             }
         }
@@ -493,16 +525,19 @@ class ProfileEditViewModel @Inject constructor(
         viewModelScope.launch {
             _isSaving.value = true
             try {
-                // 기존 enrollment 전체 삭제
-                for ((enrollmentId, _) in originalEnrollments) {
+                // 변경분만 반영 (예전: 전부 삭제 후 재생성 → 중간 실패 시 수강과목 유실)
+                val desiredOfferings = _selectedOfferingIds.value
+                val originalOfferings = originalEnrollments.map { it.second }.toSet()
+                for ((enrollmentId, offeringId) in originalEnrollments) {
+                    if (offeringId in desiredOfferings) continue
                     val result = currentCourseRepository.deleteCurrentCourse(enrollmentId)
                     if (result.isFailure) {
                         _saveResult.send(ProfileSaveResult.Failure("수강 과목 저장에 실패했습니다."))
                         return@launch
                     }
                 }
-                // 선택된 offering 저장
-                for (offeringId in _selectedOfferingIds.value) {
+                for (offeringId in desiredOfferings) {
+                    if (offeringId in originalOfferings) continue
                     val result = currentCourseRepository.createCurrentCourse(offeringId)
                     if (result.isFailure) {
                         _saveResult.send(ProfileSaveResult.Failure("수강 과목 저장에 실패했습니다."))
@@ -512,32 +547,31 @@ class ProfileEditViewModel @Inject constructor(
                 refreshUserFromProfile()
                 _saveResult.send(ProfileSaveResult.Success)
             } finally {
+                reloadOriginals()
                 _isSaving.value = false
             }
         }
     }
 
     // ── Private helpers ──────────────────────────────────────────────────────
+    private fun SelectedCourse.historyKey() = "$courseCode|$year|$semester|${grade.orEmpty()}"
+
+    /** 저장 후 서버 상태 기준으로 원본(id↔키) 목록을 다시 맞춘다. 선택 상태(UI)는 건드리지 않음. */
+    private suspend fun reloadOriginals() {
+        profileRepository.getProfile().onSuccess { profile ->
+            originalCourseHistory = profile.courseHistories.orEmpty().map { dto ->
+                dto.id to "${dto.courseCode}|${dto.year}|${dto.semester}|${dto.gradeReceived.orEmpty()}"
+            }
+            originalEnrollments = profile.currentCourses
+                ?.map { dto -> Pair(dto.id, dto.offeringId ?: dto.id) }
+                ?: emptyList()
+        }
+    }
     private suspend fun refreshUserFromProfile() {
         profileRepository.getProfile().onSuccess { profile ->
-            val currentUser = userRepository.currentUser.first() ?: return@onSuccess
-            val gradDate = if (profile.graduationYear != null && profile.graduationMonth != null)
-                "${profile.graduationYear}년 ${profile.graduationMonth}월"
-            else currentUser.graduationDate
-            val parts = profile.major?.split(" · ")
-            userRepository.saveUser(
-                currentUser.copy(
-                    name = profile.name ?: currentUser.name,
-                    grade = profile.grade ?: currentUser.grade,
-                    semester = profile.semester ?: currentUser.semester,
-                    entranceYear = profile.admissionYear ?: currentUser.entranceYear,
-                    graduationYear = profile.graduationYear ?: currentUser.graduationYear,
-                    graduationDate = gradDate,
-                    college = parts?.getOrNull(0) ?: currentUser.college,
-                    department = parts?.getOrNull(1) ?: currentUser.department,
-                    major = parts?.getOrNull(2) ?: currentUser.major,
-                )
-            )
+            // 로컬에 사용자가 없어도(가입 직후 등) 서버 프로필로 새로 저장
+            val currentUser = userRepository.currentUser.first()
+            userRepository.saveUser(profile.toUser(currentUser?.email ?: "", base = currentUser))
         }
     }
 

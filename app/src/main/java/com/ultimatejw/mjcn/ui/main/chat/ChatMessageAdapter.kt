@@ -1,5 +1,6 @@
 ﻿package com.ultimatejw.mjcn.ui.main.chat
 
+import com.ultimatejw.mjcn.utils.openUrlSafely
 import android.content.Intent
 import android.graphics.Typeface
 import android.net.Uri
@@ -180,7 +181,7 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
                     sb.append(linkText)
                     sb.setSpan(object : android.text.style.ClickableSpan() {
                         override fun onClick(widget: View) {
-                            ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                            ctx.openUrlSafely(url)
                         }
                         override fun updateDrawState(ds: android.text.TextPaint) {
                             ds.color = ctx.getColor(R.color.primary)
@@ -273,7 +274,7 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
                     heightPx
                 ).apply { topMargin = (8 * density).toInt() }
                 setOnClickListener {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                    context.openUrlSafely(url)
                 }
             }
             val labelTv = TextView(ctx).apply {

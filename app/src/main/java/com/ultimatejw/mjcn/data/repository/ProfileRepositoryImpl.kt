@@ -1,5 +1,6 @@
 package com.ultimatejw.mjcn.data.repository
 
+import com.ultimatejw.mjcn.data.model.runCatchingCancellable
 import com.ultimatejw.mjcn.data.remote.ProfileApiService
 import com.ultimatejw.mjcn.data.remote.dto.profile.ProfileResponse
 import com.ultimatejw.mjcn.data.remote.dto.profile.ProfileUpdateRequest
@@ -10,7 +11,7 @@ class ProfileRepositoryImpl @Inject constructor(
     private val profileApiService: ProfileApiService
 ) : ProfileRepository {
 
-    override suspend fun getProfile(): Result<ProfileResponse> = runCatching {
+    override suspend fun getProfile(): Result<ProfileResponse> = runCatchingCancellable {
         val response = profileApiService.getProfile()
         if (!response.isSuccessful) {
             throw AuthApiException(response.code(), response.errorBody()?.string().orEmpty())
@@ -27,7 +28,7 @@ class ProfileRepositoryImpl @Inject constructor(
         graduationMonth: Int?,
         major: String?,
         isOnboardingCompleted: Boolean?
-    ): Result<Unit> = runCatching {
+    ): Result<Unit> = runCatchingCancellable {
         val response = profileApiService.patchProfile(
             ProfileUpdateRequest(
                 name = name,

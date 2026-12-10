@@ -1,5 +1,7 @@
 package com.ultimatejw.mjcn.ui.main.home
 
+import com.ultimatejw.mjcn.data.demo.DemoData
+import com.ultimatejw.mjcn.utils.formatDday
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -136,8 +138,9 @@ class HomeFragment : Fragment() {
             val itemBinding = ItemHomeInfoBinding.inflate(inflater, container, false)
             itemBinding.tvCategory.text = info.category
             itemBinding.tvTitle.text = info.title
-            itemBinding.tvDday.text = "D-${info.dday}"
-            itemBinding.tvGroup.text = if (info.isGroup) "팀/개인" else "개인"
+            itemBinding.tvDday.text = formatDday(info.dday)
+            // 서버에 팀/개인 구분 필드가 없어 주최측을 표시 (예전엔 항상 "개인"으로 고정 표시됨)
+            itemBinding.tvGroup.text = info.team
             itemBinding.btnBookmark.setBackgroundResource(
                 if (info.isBookmarked) R.drawable.ic_bookmark_filled else R.drawable.ic_bookmark
             )
@@ -196,7 +199,14 @@ class HomeFragment : Fragment() {
         }
 
         binding.btnCheckNotice.setOnClickListener {
-            openNoticeDetailWithDummy("c1")
+            // 대시보드 첫 번째(가장 관련도 높은) 공지로 이동. 없으면 공지 탭으로.
+            val first = viewModel.uiState.value?.noticeList?.firstOrNull()
+            if (first != null) {
+                openNoticeDetail(first)
+            } else {
+                requireActivity().findViewById<BottomNavigationView>(R.id.bottom_nav)
+                    ?.let { it.selectedItemId = R.id.noticeFragment }
+            }
         }
         binding.btnAskAi.setOnClickListener {
             findNavController().navigate(
@@ -246,17 +256,7 @@ class HomeFragment : Fragment() {
         findNavController().navigate(R.id.action_home_to_infoDetail, args)
     }
 
-    private fun openNoticeDetailWithDummy(mockupId: String) {
-        val args = bundleOf(
-            "noticeId" to mockupId,
-            "noticeCategory" to "",
-            "noticeTitle" to "",
-            "noticeTeam" to "",
-            "noticeDate" to "",
-            "noticeSummary" to ""
-        )
-        findNavController().navigate(R.id.action_home_to_noticeDetail, args)
-    }
+
 
     private fun observeViewModel() {
         viewModel.uiState.observe(viewLifecycleOwner) { state ->
@@ -264,7 +264,7 @@ class HomeFragment : Fragment() {
             val displayName = state.dashboardUserName.ifBlank { user?.name ?: "" }
             binding.tvTitle.text = if (displayName.isNotBlank()) "안녕하세요, ${displayName}님" else "안녕하세요!"
             binding.tvSubtitle.text = if (user != null && !user.major.isNullOrBlank()) {
-                val year = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)
+                val year = DemoData.academicYear()
                 "${user.major} ${user.grade}학년 · ${year}학년도 ${user.semester}학기"
             } else ""
 
@@ -289,9 +289,9 @@ class HomeFragment : Fragment() {
 
             bindThemeItems(state.themeList)
 
-            binding.tvNewNoti.text = state.courseCount.toString()
-            binding.tvNewInfo.text = state.graduationCredits.toString()
-            binding.tvJonggang.text = "D-11"
+            binding.tvNewNoti.text = state.newNoticeCount.toString()
+            binding.tvNewInfo.text = state.newInfoCount.toString()
+            binding.tvJonggang.text = state.semesterEndDday
             binding.tvGradu.text = state.gradProgress
         }
     }

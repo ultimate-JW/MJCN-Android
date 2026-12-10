@@ -81,6 +81,17 @@ class ChatDetailFragment : Fragment() {
 
     private fun observeState() {
         viewModel.uiState.observe(viewLifecycleOwner) { state ->
+            state.error?.let {
+                showToast("요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.")
+                viewModel.consumeError()
+            }
+            state.unsentText?.let { text ->
+                if (binding.etMessage.text.isNullOrEmpty()) {
+                    binding.etMessage.setText(text)
+                    binding.etMessage.setSelection(text.length)
+                }
+                viewModel.consumeUnsentText()
+            }
             binding.tvTitle.text = state.title
             messageAdapter.submitList(state.messages) {
                 when {

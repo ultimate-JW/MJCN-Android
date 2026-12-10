@@ -1,5 +1,6 @@
 package com.ultimatejw.mjcn.data.repository
 
+import com.ultimatejw.mjcn.data.model.runCatchingCancellable
 import com.ultimatejw.mjcn.data.local.TokenStore
 import com.ultimatejw.mjcn.data.remote.AuthApiService
 import com.ultimatejw.mjcn.data.remote.dto.auth.LoginRequest
@@ -21,28 +22,28 @@ class AuthRepositoryImpl @Inject constructor(
         email: String,
         password: String,
         passwordConfirm: String
-    ): Result<Unit> = runCatching {
+    ): Result<Unit> = runCatchingCancellable {
         val response = authApiService.signup(
             SignupRequest(email = email, password = password, passwordConfirm = passwordConfirm)
         )
         response.requireSuccess()
     }
 
-    override suspend fun verifyEmail(email: String, code: String): Result<Unit> = runCatching {
+    override suspend fun verifyEmail(email: String, code: String): Result<Unit> = runCatchingCancellable {
         val response = authApiService.verifyEmail(
             VerifyEmailRequest(email = email, code = code)
         )
         response.requireSuccess()
     }
 
-    override suspend fun resendVerification(email: String): Result<Unit> = runCatching {
+    override suspend fun resendVerification(email: String): Result<Unit> = runCatchingCancellable {
         val response = authApiService.resendVerification(
             ResendVerificationRequest(email = email)
         )
         response.requireSuccess()
     }
 
-    override suspend fun login(email: String, password: String): Result<Unit> = runCatching {
+    override suspend fun login(email: String, password: String): Result<Unit> = runCatchingCancellable {
         val response = authApiService.login(LoginRequest(email = email, password = password))
         if (!response.isSuccessful) {
             val body = response.errorBody()?.string().orEmpty()
@@ -58,7 +59,7 @@ class AuthRepositoryImpl @Inject constructor(
         )
         tokenStore.saveTokens(access = access, refresh = body.refresh)
         // 로컬 isLoggedIn 플래그도 함께 마킹 → 스플래시/온보딩 재개 분기에 사용.
-        userRepository.saveLoginState(access)
+        userRepository.markLoggedIn()
     }
 
     private fun Response<Unit>.requireSuccess() {

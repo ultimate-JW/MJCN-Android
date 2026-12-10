@@ -1,5 +1,6 @@
 package com.ultimatejw.mjcn.data.repository
 
+import com.ultimatejw.mjcn.data.model.runCatchingCancellable
 import com.ultimatejw.mjcn.data.remote.CourseHistoryApiService
 import com.ultimatejw.mjcn.data.remote.dto.course.CourseHistoryRequest
 import com.ultimatejw.mjcn.domain.repository.CourseHistoryRepository
@@ -14,7 +15,7 @@ class CourseHistoryRepositoryImpl @Inject constructor(
         year: Int,
         semester: Int,
         gradeReceived: String
-    ): Result<Unit> = runCatching {
+    ): Result<Unit> = runCatchingCancellable {
         val response = api.createCourseHistory(
             CourseHistoryRequest(
                 courseCode = courseCode,
@@ -28,7 +29,7 @@ class CourseHistoryRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun deleteCourseHistory(id: Int): Result<Unit> = runCatching {
+    override suspend fun deleteCourseHistory(id: Int): Result<Unit> = runCatchingCancellable {
         val response = api.deleteCourseHistory(id)
         if (!response.isSuccessful) {
             throw AuthApiException(response.code(), response.errorBody()?.string().orEmpty())

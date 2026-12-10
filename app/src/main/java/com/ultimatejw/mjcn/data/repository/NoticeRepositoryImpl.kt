@@ -1,5 +1,7 @@
 package com.ultimatejw.mjcn.data.repository
 
+import com.ultimatejw.mjcn.data.mapper.noticeSourceToLabel
+import com.ultimatejw.mjcn.data.model.runCatchingCancellable
 import com.ultimatejw.mjcn.data.local.dao.NoticeDao
 import com.ultimatejw.mjcn.data.local.entity.toEntity
 import com.ultimatejw.mjcn.data.remote.MjcnApiService
@@ -38,7 +40,7 @@ class NoticeRepositoryImpl @Inject constructor(
         view: String?,
         source: String?,
         q: String?
-    ): Result<NoticePage> = runCatching {
+    ): Result<NoticePage> = runCatchingCancellable {
         val response = apiService.getNotices(
             page = page,
             pageSize = pageSize,
@@ -58,24 +60,13 @@ class NoticeRepositoryImpl @Inject constructor(
     private fun NoticeListItemDto.toDomain() = Notice(
         id = id.toString(),
         title = titleWithoutDept.takeIf { it.isNotBlank() } ?: title,
-        category = sourceToCategory(source),
+        category = noticeSourceToLabel(source),
         team = departmentDisplay,
         date = publishedAt.toRelativeTime(),
         url = url,
         summary = summary.orEmpty()
     )
 
-    private fun sourceToCategory(source: String?): String = when (source) {
-        "academic"        -> "학사"
-        "general"         -> "일반"
-        "event"           -> "행사"
-        "scholarship"     -> "장학/학자금"
-        "overseas"        -> "해외"
-        "student_activity"-> "학생활동"
-        "career"          -> "진로/취업/창업"
-        "contest"         -> "공모전"
-        "opentalk"        -> "일반"
-        else              -> "일반"
-    }
+
 
 }

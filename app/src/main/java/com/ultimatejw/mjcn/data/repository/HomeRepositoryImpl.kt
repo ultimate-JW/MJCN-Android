@@ -1,5 +1,7 @@
 package com.ultimatejw.mjcn.data.repository
 
+import com.ultimatejw.mjcn.data.mapper.noticeSourceToLabel
+import com.ultimatejw.mjcn.data.model.runCatchingCancellable
 import com.ultimatejw.mjcn.data.model.ApiResult
 import com.ultimatejw.mjcn.data.model.runRemote
 import com.ultimatejw.mjcn.data.remote.MjcnApiService
@@ -23,7 +25,7 @@ class HomeRepositoryImpl @Inject constructor(
 
     override suspend fun getNoticeDetail(id: String): ApiResult<Notice> =
         when (val result = runRemote { api.getNoticeDetail(id) }) {
-            is ApiResult.Success -> runCatching {
+            is ApiResult.Success -> runCatchingCancellable {
                 ApiResult.Success(result.body.toDomain())
             }.getOrElse { ApiResult.Error(it.message) }
             is ApiResult.Error -> result
@@ -31,7 +33,7 @@ class HomeRepositoryImpl @Inject constructor(
 
     override suspend fun getInfoDetail(id: String): ApiResult<Info> =
         when (val result = runRemote { api.getInformationDetail(id) }) {
-            is ApiResult.Success -> runCatching {
+            is ApiResult.Success -> runCatchingCancellable {
                 ApiResult.Success(result.body.toDomain())
             }.getOrElse { ApiResult.Error(it.message) }
             is ApiResult.Error -> result
@@ -39,7 +41,7 @@ class HomeRepositoryImpl @Inject constructor(
 
     override suspend fun getDashboard(): ApiResult<DashboardData> =
         when (val result = runRemote { api.getDashboard() }) {
-            is ApiResult.Success -> runCatching {
+            is ApiResult.Success -> runCatchingCancellable {
                 val dto = result.body
                 ApiResult.Success(
                     DashboardData(
@@ -70,7 +72,7 @@ private fun TodayScheduleDto.toDomain() = TodayClass(
 private fun NoticeListItemDto.toDomain() = Notice(
     id = id.toString(),
     title = titleWithoutDept.ifBlank { title },
-    category = source.toNoticeCategoryLabel(),
+    category = noticeSourceToLabel(source),
     team = departmentDisplay,
     date = publishedAt.toRelativeTime(),
     url = url,
@@ -92,7 +94,7 @@ private fun InformationListItemDto.toDomain() = Info(
 private fun NoticeDetailDto.toDomain() = Notice(
     id = id?.toString() ?: "",
     title = titleWithoutDept?.ifBlank { title ?: "" } ?: title ?: "",
-    category = source?.toNoticeCategoryLabel() ?: "",
+    category = noticeSourceToLabel(source),
     team = departmentDisplay ?: "",
     date = publishedAt?.toRelativeTime() ?: "",
     url = url ?: "",
@@ -115,15 +117,4 @@ private fun InformationDetailDto.toDomain() = Info(
     endDate = endDate
 )
 
-private fun String.toNoticeCategoryLabel(): String = when (this) {
-    "academic" -> "학사"
-    "general" -> "일반"
-    "event" -> "일반"
-    "scholarship" -> "장학"
-    "overseas" -> "해외"
-    "student_activity" -> "학생활동"
-    "career" -> "진로/취업/창업"
-    "contest" -> "공모전"
-    "opentalk" -> "일반"
-    else -> "일반"
-}
+

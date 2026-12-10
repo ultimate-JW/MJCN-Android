@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    임시 서버가 HTTPS 미지원이라 이 IP에 한해서만 평문(HTTP) 허용. 그 외 도메인은 HTTPS 강제.
+    서버 주소가 바뀌면 app/build.gradle.kts 의 BASE_URL 과 함께 여기도 수정할 것.
+-->
 <network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
     <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="true">3.34.185.127</domain>
+        <domain includeSubdomains="false">3.34.185.127</domain>
     </domain-config>
 </network-security-config>

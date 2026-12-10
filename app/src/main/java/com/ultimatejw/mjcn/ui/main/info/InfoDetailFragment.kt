@@ -1,5 +1,7 @@
 package com.ultimatejw.mjcn.ui.main.info
 
+import com.ultimatejw.mjcn.utils.formatDday
+import com.ultimatejw.mjcn.utils.openUrlSafely
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -74,17 +76,13 @@ class InfoDetailFragment : Fragment() {
             info.endDate != null -> "~ ${info.endDate}"
             else -> ""
         }
-        binding.tvDday.text = if (info.dday == 0) "D-Day" else "D-${info.dday}"
+        binding.tvDday.text = formatDday(info.dday)
         applyCategoryChip(info.category)
         if (info.url.isNotBlank()) {
             currentUrl = info.url
             binding.btnOriginalLink.visibility = View.VISIBLE
             binding.btnOriginalLink.setOnClickListener {
-                val intent = android.content.Intent(
-                    android.content.Intent.ACTION_VIEW,
-                    android.net.Uri.parse(currentUrl)
-                )
-                startActivity(intent)
+                requireContext().openUrlSafely(currentUrl)
             }
         } else {
             binding.btnOriginalLink.visibility = View.GONE

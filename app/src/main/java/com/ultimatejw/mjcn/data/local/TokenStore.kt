@@ -38,21 +38,34 @@ class TokenStore @Inject constructor(
         _sessionExpiredFlow.tryEmit(Unit)
     }
 
-    init {
-        // Singleton이 처음 주입될 때 1회 동기 로드. 짧은 IO이므로 cold start 시 허용 가능.
-        runBlocking {
-            val prefs = dataStore.data.first()
-            cachedAccess = prefs[KEY_ACCESS_TOKEN]
-            cachedRefresh = prefs[KEY_REFRESH_TOKEN]
+    @Volatile private var loaded = false
+
+    /**
+     * 디스크 로드는 처음 토큰이 필요할 때 1회만 수행한다.
+     * (기존: DI 생성자에서 runBlocking → 메인 스레드에서 디스크 IO 발생)
+     * 호출부는 OkHttp 스레드(Interceptor/Authenticator)라 블로킹해도 UI에 영향 없음.
+     */
+    private fun ensureLoaded() {
+        if (loaded) return
+        synchronized(this) {
+            if (loaded) return
+            runBlocking {
+                val prefs = dataStore.data.first()
+                cachedAccess = prefs[KEY_ACCESS_TOKEN]
+                cachedRefresh = prefs[KEY_REFRESH_TOKEN]
+            }
+            loaded = true
         }
     }
 
-    fun currentAccessToken(): String? = cachedAccess
-    fun currentRefreshToken(): String? = cachedRefresh
+    fun currentAccessToken(): String? { ensureLoaded(); return cachedAccess }
+    fun currentRefreshToken(): String? { ensureLoaded(); return cachedRefresh }
 
+    /** refresh가 null이면 기존 refresh 토큰을 유지한다. */
     suspend fun saveTokens(access: String, refresh: String?) {
         cachedAccess = access
-        cachedRefresh = refresh
+        if (refresh != null) cachedRefresh = refresh
+        loaded = loaded || refresh != null
         dataStore.edit { prefs ->
             prefs[KEY_ACCESS_TOKEN] = access
             if (refresh != null) prefs[KEY_REFRESH_TOKEN] = refresh
@@ -62,6 +75,7 @@ class TokenStore @Inject constructor(
     suspend fun clearTokens() {
         cachedAccess = null
         cachedRefresh = null
+        loaded = true
         dataStore.edit { prefs ->
             prefs.remove(KEY_ACCESS_TOKEN)
             prefs.remove(KEY_REFRESH_TOKEN)

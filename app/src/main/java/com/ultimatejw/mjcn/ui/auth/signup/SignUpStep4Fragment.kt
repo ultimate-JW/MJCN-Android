@@ -1,5 +1,6 @@
 package com.ultimatejw.mjcn.ui.auth.signup
 
+import com.ultimatejw.mjcn.utils.showToast
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -95,6 +96,12 @@ class SignUpStep4Fragment : Fragment() {
     private fun setupButtons() {
         binding.btnPrev.setOnClickListener { findNavController().popBackStack() }
         binding.btnNext.setOnClickListener {
+            // 연도·학기 없는 과목은 서버에 저장되지 않으므로 미리 안내
+            val missing = viewModel.selectedCourses.filter { it.year == null || it.semester == null }
+            if (missing.isNotEmpty()) {
+                showToast("수강 연도·학기를 선택해 주세요: ${missing.joinToString { it.name }}")
+                return@setOnClickListener
+            }
             findNavController().navigate(R.id.action_step4_to_step5)
         }
     }
