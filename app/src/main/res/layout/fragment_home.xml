@@ -91,6 +91,18 @@
                 </FrameLayout>
             </LinearLayout>
 
+            <!-- 본문: 첫 로딩 동안은 스켈레톤이 같은 자리를 차지 -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:id="@+id/layout_home_body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="invisible">
+
             <!-- 졸업 · 종강 카드 -->
             <LinearLayout
                 android:id="@+id/card_progress"
@@ -347,6 +359,12 @@
                 android:text="마감이 임박한 소식이 없어요"
                 android:textColor="@color/ds_text_tertiary"
                 android:visibility="gone" />
+            </LinearLayout>
+
+            <include
+                android:id="@+id/skeleton_home"
+                layout="@layout/view_skeleton_home" />
+            </FrameLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

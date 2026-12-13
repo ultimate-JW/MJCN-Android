@@ -51,6 +51,18 @@
                 android:layout_marginTop="4dp"
                 android:textColor="@color/ds_text_secondary" />
 
+            <!-- 첫 로딩 동안은 스켈레톤이 졸업요건·이번 학기 수강 자리를 차지 -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:id="@+id/layout_study_body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="invisible">
+
             <!-- 졸업요건 카드 -->
             <LinearLayout
                 android:id="@+id/card_graduation"
@@ -186,6 +198,13 @@
                         android:text="0학점" />
                 </LinearLayout>
             </LinearLayout>
+
+            </LinearLayout>
+
+            <include
+                android:id="@+id/skeleton_study"
+                layout="@layout/view_skeleton_study" />
+            </FrameLayout>
 
             <!-- 수강이력 -->
             <include

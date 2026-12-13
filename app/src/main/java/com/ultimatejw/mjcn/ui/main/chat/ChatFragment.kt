@@ -19,6 +19,7 @@ import com.ultimatejw.mjcn.R
 import com.ultimatejw.mjcn.databinding.FragmentChatBinding
 import com.ultimatejw.mjcn.ui.main.news.NewsDivider
 import com.ultimatejw.mjcn.utils.showToast
+import com.ultimatejw.mjcn.ui.common.toggleSkeleton
 import dagger.hilt.android.AndroidEntryPoint
 
 /** AI 채팅 탭 (Figma NEW2 / AI 채팅): 추천 질문 + 입력 + 최근 대화 */
@@ -87,6 +88,8 @@ class ChatFragment : Fragment() {
         val state = viewModel.uiState.value ?: return
         val sessions = state.sessions
         adapter.submitList(if (showAll) sessions else sessions.take(4))
+        val firstLoading = state.isLoading && sessions.isEmpty()
+        toggleSkeleton(b.skeletonChat.root, null, firstLoading)
         b.rvChatHistory.isVisible = sessions.isNotEmpty()
         b.tvChatEmpty.isVisible = sessions.isEmpty() && !state.isLoading
         b.btnShowAll.isVisible = sessions.size > 4

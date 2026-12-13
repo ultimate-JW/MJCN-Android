@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.ultimatejw.mjcn.ui.common.toggleSkeleton
 import com.google.android.material.chip.Chip
 import com.ultimatejw.mjcn.R
 import com.ultimatejw.mjcn.databinding.FragmentNewsBinding
@@ -74,11 +75,15 @@ class NewsFragment : Fragment() {
 
         viewModel.uiState.observe(viewLifecycleOwner) { s ->
             adapter.submitList(s.items)
+            // 첫 페이지 로딩(필터 전환 포함): 목록 자리에 스켈레톤, 건수는 숨김. 당겨서 새로고침은 기존 목록 유지
+            val firstLoading = s.isLoading && s.items.isEmpty() && !b.swipeRefresh.isRefreshing
             b.tvCount.text = "${s.filter.countLabel} ${s.totalCount}건"
+            b.tvCount.visibility = if (firstLoading) View.INVISIBLE else View.VISIBLE
             val empty = !s.isLoading && s.items.isEmpty()
             b.tvEmpty.visibility = if (empty) View.VISIBLE else View.GONE
-            b.rvNews.visibility = if (s.items.isEmpty()) View.GONE else View.VISIBLE
-            b.progress.visibility = if (s.isLoadingMore || (s.isLoading && !b.swipeRefresh.isRefreshing)) View.VISIBLE else View.GONE
+            toggleSkeleton(b.skeleton.root, if (s.items.isEmpty()) null else b.rvNews, firstLoading)
+            if (!firstLoading) b.rvNews.visibility = if (s.items.isEmpty()) View.GONE else View.VISIBLE
+            b.progress.visibility = if (s.isLoadingMore) View.VISIBLE else View.GONE
             if (!s.isLoading) b.swipeRefresh.isRefreshing = false
             s.error?.let {
                 showToast("소식을 불러오지 못했어요. 네트워크 상태를 확인해 주세요.")

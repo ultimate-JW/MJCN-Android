@@ -14,6 +14,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.ultimatejw.mjcn.R
 import com.ultimatejw.mjcn.data.demo.DemoData
 import com.ultimatejw.mjcn.databinding.FragmentHomeBinding
+import com.ultimatejw.mjcn.ui.common.toggleSkeleton
 import com.ultimatejw.mjcn.databinding.ItemTodayClassV2Binding
 import com.ultimatejw.mjcn.domain.model.Info
 import com.ultimatejw.mjcn.domain.model.Notice
@@ -80,7 +81,8 @@ class HomeFragment : Fragment() {
 
         b.swipeRefresh.setColorSchemeColors(ContextCompat.getColor(requireContext(), R.color.ds_primary_deep))
         b.swipeRefresh.setOnRefreshListener { viewModel.refresh() }
-        viewModel.isRefreshing.observe(viewLifecycleOwner) { b.swipeRefresh.isRefreshing = it }
+        // 첫 로딩은 스켈레톤이 대신하므로 당김 스피너는 이후 새로고침에서만
+        viewModel.isRefreshing.observe(viewLifecycleOwner) { b.swipeRefresh.isRefreshing = it && viewModel.uiState.value?.isInitialLoading != true }
 
         viewModel.uiState.observe(viewLifecycleOwner, ::render)
     }
@@ -91,6 +93,7 @@ class HomeFragment : Fragment() {
     }
 
     private fun render(state: HomeUiState) {
+        toggleSkeleton(b.skeletonHome.root, b.layoutHomeBody, state.isInitialLoading)
         val user = state.currentUser
         val name = state.dashboardUserName.ifBlank { user?.name.orEmpty() }
         b.tvTitle.text = if (name.isNotBlank()) "${name}님, 안녕하세요" else "안녕하세요!"

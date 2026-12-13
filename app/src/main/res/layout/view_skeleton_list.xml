@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 목록 로딩 스켈레톤 (Figma C02): 카드 안에 [태그 2개 + 제목 막대] 5줄 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_ds_card"
+    android:importantForAccessibility="noHideDescendants"
+    android:contentDescription="불러오는 중">
+
+    <com.ultimatejw.mjcn.ui.common.ShimmerLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <include layout="@layout/view_skeleton_row" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <include layout="@layout/view_skeleton_row_short" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <include layout="@layout/view_skeleton_row" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <include layout="@layout/view_skeleton_row_short" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <include layout="@layout/view_skeleton_row" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        </LinearLayout>
+    </com.ultimatejw.mjcn.ui.common.ShimmerLayout>
+</FrameLayout>

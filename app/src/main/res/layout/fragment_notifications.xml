@@ -62,6 +62,15 @@
                 android:paddingBottom="24dp" />
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
+        <include
+            android:id="@+id/skeleton"
+            layout="@layout/view_skeleton_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="16dp"
+            android:visibility="gone" />
+
         <LinearLayout
             android:id="@+id/layout_empty"
             android:layout_width="match_parent"

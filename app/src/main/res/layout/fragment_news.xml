@@ -135,6 +135,11 @@
                     android:text="표시할 소식이 없어요"
                     android:textColor="@color/ds_text_tertiary"
                     android:visibility="gone" />
+
+                <include
+                    android:id="@+id/skeleton"
+                    layout="@layout/view_skeleton_list"
+                    android:visibility="gone" />
             </FrameLayout>
 
             <com.google.android.material.progressindicator.CircularProgressIndicator

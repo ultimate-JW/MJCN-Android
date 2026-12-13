@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.ultimatejw.mjcn.R
 import com.ultimatejw.mjcn.data.repository.AppNotification
 import com.ultimatejw.mjcn.databinding.FragmentNotificationsBinding
+import com.ultimatejw.mjcn.ui.common.toggleSkeleton
 import dagger.hilt.android.AndroidEntryPoint
 import java.time.Duration
 import java.time.LocalDate
@@ -47,6 +48,7 @@ class NotificationsFragment : Fragment() {
 
         viewModel.state.observe(viewLifecycleOwner) { s ->
             b.swipe.isRefreshing = s.loading && s.items.isNotEmpty()
+            toggleSkeleton(b.skeleton.root, b.rvNotifications, s.loading && s.items.isEmpty())
             adapter.submit(s.items)
             val empty = !s.loading && s.items.isEmpty()
             b.layoutEmpty.visibility = if (empty) View.VISIBLE else View.GONE

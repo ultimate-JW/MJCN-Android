@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 내 학업 첫 로딩 스켈레톤: 졸업요건 카드 + 이번 학기 수강 카드 자리 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:contentDescription="불러오는 중"
+    android:importantForAccessibility="noHideDescendants"
+    android:orientation="vertical">
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:background="@drawable/bg_ds_card">
+        <com.ultimatejw.mjcn.ui.common.ShimmerLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="18dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <View android:layout_width="64dp" android:layout_height="14dp" android:background="@drawable/bg_skeleton_bar" />
+                <View android:layout_width="140dp" android:layout_height="32dp" android:layout_marginTop="12dp" android:background="@drawable/bg_skeleton_bar" />
+                <View android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="14dp" android:background="@drawable/bg_skeleton_bar" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="16dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+                        <View android:layout_width="64dp" android:layout_height="14dp" android:background="@drawable/bg_skeleton_bar" />
+                        <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                        <View android:layout_width="44dp" android:layout_height="14dp" android:background="@drawable/bg_skeleton_bar" />
+                    </LinearLayout>
+                    <View android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="8dp" android:background="@drawable/bg_skeleton_bar" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="16dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+                        <View android:layout_width="64dp" android:layout_height="14dp" android:background="@drawable/bg_skeleton_bar" />
+                        <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                        <View android:layout_width="44dp" android:layout_height="14dp" android:background="@drawable/bg_skeleton_bar" />
+                    </LinearLayout>
+                    <View android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="8dp" android:background="@drawable/bg_skeleton_bar" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="16dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+                        <View android:layout_width="64dp" android:layout_height="14dp" android:background="@drawable/bg_skeleton_bar" />
+                        <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                        <View android:layout_width="44dp" android:layout_height="14dp" android:background="@drawable/bg_skeleton_bar" />
+                    </LinearLayout>
+                    <View android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="8dp" android:background="@drawable/bg_skeleton_bar" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.ultimatejw.mjcn.ui.common.ShimmerLayout>
+    </FrameLayout>
+
+    <View android:layout_width="96dp" android:layout_height="18dp" android:layout_marginTop="28dp" android:background="@drawable/bg_skeleton_bar" />
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="@drawable/bg_ds_card">
+        <com.ultimatejw.mjcn.ui.common.ShimmerLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="16dp" android:paddingVertical="4dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingVertical="13dp">
+                    <View android:layout_width="120dp" android:layout_height="16dp" android:background="@drawable/bg_skeleton_bar" />
+                    <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                    <View android:layout_width="36dp" android:layout_height="14dp" android:background="@drawable/bg_skeleton_bar" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingVertical="13dp">
+                    <View android:layout_width="120dp" android:layout_height="16dp" android:background="@drawable/bg_skeleton_bar" />
+                    <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                    <View android:layout_width="36dp" android:layout_height="14dp" android:background="@drawable/bg_skeleton_bar" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingVertical="13dp">
+                    <View android:layout_width="120dp" android:layout_height="16dp" android:background="@drawable/bg_skeleton_bar" />
+                    <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                    <View android:layout_width="36dp" android:layout_height="14dp" android:background="@drawable/bg_skeleton_bar" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingVertical="13dp">
+                    <View android:layout_width="120dp" android:layout_height="16dp" android:background="@drawable/bg_skeleton_bar" />
+                    <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                    <View android:layout_width="36dp" android:layout_height="14dp" android:background="@drawable/bg_skeleton_bar" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.ultimatejw.mjcn.ui.common.ShimmerLayout>
+    </FrameLayout>
+</LinearLayout>

@@ -18,6 +18,7 @@ import com.ultimatejw.mjcn.databinding.ItemStudyCourseBinding
 import com.ultimatejw.mjcn.domain.model.Theme
 import com.ultimatejw.mjcn.domain.model.User
 import com.ultimatejw.mjcn.utils.showToast
+import com.ultimatejw.mjcn.ui.common.toggleSkeleton
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -52,6 +53,10 @@ class MyStudyFragment : Fragment() {
 
         viewModel.user.observe(viewLifecycleOwner, ::renderUser)
         viewModel.summary.observe(viewLifecycleOwner) { it?.let(::renderSummary) }
+        // 스켈레톤은 첫 결과(성공·실패)가 나올 때까지만. 이후 새로고침은 기존 내용 유지
+        viewModel.loading.observe(viewLifecycleOwner) { loading ->
+            toggleSkeleton(b.skeletonStudy.root, b.layoutStudyBody, loading && viewModel.summary.value == null)
+        }
         viewModel.guides.observe(viewLifecycleOwner, ::renderGuides)
         viewModel.loading.observe(viewLifecycleOwner) { if (!it) b.swipeRefresh.isRefreshing = false }
         viewModel.error.observe(viewLifecycleOwner) {

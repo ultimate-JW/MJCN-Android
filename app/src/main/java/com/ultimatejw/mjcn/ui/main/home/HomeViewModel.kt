@@ -40,7 +40,12 @@ data class HomeUiState(
     val gradProgress: String = "${DemoData.GRADUATION_PROGRESS_PERCENT}%",
     /** 졸업요건 요약 (내 학업 탭과 동일 계산) */
     val study: com.ultimatejw.mjcn.ui.main.study.StudySummary? = null,
-)
+    /** 첫 로딩 완료 여부 (성공·실패 무관) — 둘 다 끝나기 전엔 스켈레톤 표시 */
+    val dashboardLoaded: Boolean = false,
+    val studyLoaded: Boolean = false,
+) {
+    val isInitialLoading: Boolean get() = !(dashboardLoaded && studyLoaded)
+}
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
@@ -98,7 +103,11 @@ class HomeViewModel @Inject constructor(
     private fun loadStudy() {
         viewModelScope.launch {
             val major = observeCurrentUser().first()?.major
-            studyDataLoader.load(major).onSuccess { _uiState.value = _uiState.value!!.copy(study = it) }
+            val result = studyDataLoader.load(major)
+            _uiState.value = _uiState.value!!.copy(
+                study = result.getOrNull() ?: _uiState.value!!.study,
+                studyLoaded = true,
+            )
         }
     }
 
@@ -160,6 +169,7 @@ class HomeViewModel @Inject constructor(
                     }
                 }
             }
+            _uiState.value = _uiState.value!!.copy(dashboardLoaded = true)
             _isRefreshing.value = false
         }
     }
