@@ -17,6 +17,7 @@ import android.widget.FrameLayout
 import android.widget.PopupWindow
 import android.widget.TextView
 import androidx.core.view.ViewCompat
+import androidx.core.widget.doAfterTextChanged
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -71,7 +72,7 @@ class ChatDetailFragment : Fragment() {
     private fun setupMessageList() {
         messageAdapter = ChatMessageAdapter().also {
             it.onRetry = { question ->
-                if (viewModel.uiState.value?.isSending != true) viewModel.sendMessage(question)
+                if (viewModel.uiState.value?.isWaiting != true) viewModel.sendMessage(question)
             }
             it.onNewsClick = { noticeId ->
                 findNavController().navigate(
@@ -110,17 +111,27 @@ class ChatDetailFragment : Fragment() {
                 }
             }
 
-            messageAdapter.showLoading = state.isSending
-            if (state.isSending && state.messages.size == 1) {
+            // 내 요청 진행 중이거나 서버 대기열에 질문이 남아 있으면 로딩 말풍선 + 입력 잠금
+            val waiting = state.isWaiting
+            messageAdapter.retryTargetId = state.retryTargetId
+            messageAdapter.showLoading = waiting
+            if (waiting && state.messages.size == 1) {
                 binding.rvMessages.scrollToPosition(0)
-            } else if (state.isSending) {
+            } else if (waiting) {
                 binding.rvMessages.scrollToPosition(messageAdapter.itemCount - 1)
             }
 
-            binding.etMessage.isEnabled = !state.isSending
-            binding.btnSend.isEnabled = !state.isSending
-            binding.btnSend.alpha = if (state.isSending) 0.4f else 1f
+            binding.etMessage.isEnabled = !waiting
+            updateSendButton(state)
         }
+    }
+
+    /** 전송 버튼: 새 질문이 있거나, 입력이 비었고 마지막 질문이 실패했을 때(재시도)만 활성 */
+    private fun updateSendButton(state: ChatDetailUiState? = viewModel.uiState.value) {
+        val hasText = !binding.etMessage.text.isNullOrBlank()
+        val enabled = state != null && !state.isWaiting && (hasText || state.retryTargetId != null)
+        binding.btnSend.isEnabled = enabled
+        binding.btnSend.alpha = if (enabled) 1f else 0.4f
     }
 
     private fun setupKeyboardAnimation() {
@@ -150,9 +161,14 @@ class ChatDetailFragment : Fragment() {
         binding.btnMenu.setOnClickListener { anchor ->
             showChatMenuPopup(anchor)
         }
+        binding.etMessage.doAfterTextChanged { updateSendButton() }
         binding.btnSend.setOnClickListener {
             val message = binding.etMessage.text.toString().trim()
-            if (message.isBlank()) return@setOnClickListener
+            if (message.isBlank()) {
+                // 새 입력이 없으면 마지막 실패 질문을 같은 ID로 재시도 (spec 5.2.3)
+                viewModel.retry()
+                return@setOnClickListener
+            }
             binding.etMessage.text.clear()
             viewModel.sendMessage(message)
         }

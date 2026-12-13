@@ -80,6 +80,13 @@ interface MjcnApiService {
         @Body body: ChatMessageCreateDto
     ): Response<ChatMessageDto>
 
+    /** 실패한 사용자 메시지를 기존 질문·첨부 그대로 재시도 (본문 없음) */
+    @POST("api/v1/chat/rooms/{id}/messages/{messageId}/retry/")
+    suspend fun retryChatMessage(
+        @Path("id") id: String,
+        @Path("messageId") messageId: String
+    ): Response<ChatMessageDto>
+
     @GET("api/v1/themes/")
     suspend fun getThemes(
         @Query("category") category: String? = null,

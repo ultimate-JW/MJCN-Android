@@ -32,6 +32,18 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
     /** 참고한 소식(navigate) 클릭 → 앱 내 공지 상세 (공지 id) */
     var onNewsClick: ((String) -> Unit)? = null
 
+    /** 빈 입력창의 전송 버튼으로 재시도할 실패 질문 id — 해당 말풍선에 재시도 안내를 붙인다 */
+    var retryTargetId: String? = null
+        set(value) {
+            if (field == value) return
+            val old = field
+            field = value
+            listOf(old, value).forEach { id ->
+                val pos = currentList.indexOfFirst { it.id == id }
+                if (id != null && pos >= 0) notifyItemChanged(pos)
+            }
+        }
+
     var showLoading = false
         set(value) {
             if (field == value) return
@@ -60,7 +72,7 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
         if (holder is LoadingViewHolder) return
         val message = getItem(position)
         when (holder) {
-            is UserViewHolder -> holder.bind(message.content)
+            is UserViewHolder -> holder.bind(message, message.id == retryTargetId)
             is AiViewHolder   -> {
                 val prevUser = (position - 1 downTo 0).asSequence()
                     .map { getItem(it) }.firstOrNull { it.isFromUser }?.content
@@ -73,7 +85,13 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
 
     class UserViewHolder(root: View) : RecyclerView.ViewHolder(root) {
         private val tvMessage: TextView = root.findViewById(R.id.tv_message)
-        fun bind(content: String) { tvMessage.text = content }
+        private val tvStatus: TextView = root.findViewById(R.id.tv_status)
+        fun bind(message: ChatMessage, isRetryTarget: Boolean) {
+            tvMessage.text = message.content
+            tvStatus.visibility = if (message.isFailed) View.VISIBLE else View.GONE
+            tvStatus.text = if (isRetryTarget) "답변을 받지 못했어요 · 전송 버튼을 눌러 다시 시도해 주세요"
+            else "답변을 받지 못했어요"
+        }
     }
 
     class AiViewHolder(root: View) : RecyclerView.ViewHolder(root) {

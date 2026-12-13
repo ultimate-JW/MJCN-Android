@@ -41,6 +41,16 @@ data class ChatMessageDto(
     @SerializedName("created_at") val createdAt: String,
     @SerializedName("schema_version") val schemaVersion: Int? = null,
     val blocks: List<ChatBlockDto>? = null,
+    /** user 메시지의 대기열 상태: queued / processing / answered / failed. 과거 메시지·assistant 는 null */
+    @SerializedName("queue_status") val queueStatus: String? = null,
+    /** 이 질문에 답한 assistant 메시지 ID (여러 질문이 같은 답변을 공유할 수 있음) */
+    @SerializedName("reply_id") val replyId: Int? = null,
+)
+
+/** 503 응답 본문 — 답변 생성에 실패한 사용자 메시지 ID */
+data class ChatGenerationErrorDto(
+    val detail: String? = null,
+    @SerializedName("message_id") val messageId: Int? = null,
 )
 
 /** 읽기형 블록 하나. type 에 따라 일부 필드만 채워짐 (text / card / sources) */

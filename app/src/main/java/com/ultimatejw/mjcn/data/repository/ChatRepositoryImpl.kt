@@ -10,6 +10,11 @@ import com.ultimatejw.mjcn.domain.model.ChatRoomDetail
 import com.ultimatejw.mjcn.domain.model.ChatSession
 import com.ultimatejw.mjcn.domain.model.ReferencedItem
 import com.ultimatejw.mjcn.domain.model.ChatBlock
+import com.ultimatejw.mjcn.domain.model.QueueStatus
+import com.ultimatejw.mjcn.domain.model.SendOutcome
+import com.ultimatejw.mjcn.data.remote.dto.ChatGenerationErrorDto
+import com.google.gson.Gson
+import retrofit2.Response
 import com.ultimatejw.mjcn.data.remote.dto.ChatBlockDto
 import com.ultimatejw.mjcn.domain.repository.ChatRepository
 import javax.inject.Inject
@@ -45,7 +50,7 @@ class ChatRepositoryImpl @Inject constructor(
             id = body.id.toString(),
             title = body.title,
             category = body.category,
-            messages = body.messages.map { it.toDomain() }
+            messages = orderByReply(body.messages.map { it.toDomain() })
         )
     }
 
@@ -54,10 +59,26 @@ class ChatRepositoryImpl @Inject constructor(
         if (!response.isSuccessful) error("삭제 실패 (${response.code()})")
     }
 
-    override suspend fun sendMessage(roomId: String, content: String): Result<ChatMessage> = runCatchingCancellable {
-        val response = apiService.sendChatMessage(roomId, ChatMessageCreateDto(content = content))
-        val body = response.body() ?: error("메시지 전송 실패 (${response.code()})")
-        body.toDomain()
+    override suspend fun sendMessage(roomId: String, content: String): Result<SendOutcome> = runCatchingCancellable {
+        apiService.sendChatMessage(roomId, ChatMessageCreateDto(content = content)).toOutcome()
+    }
+
+    override suspend fun retryMessage(roomId: String, messageId: String): Result<SendOutcome> = runCatchingCancellable {
+        apiService.retryChatMessage(roomId, messageId).toOutcome()
+    }
+
+    /** 200/201 답변, 202 대기 접수, 503 생성 실패(message_id). 그 외(409 등)는 예외 */
+    private fun Response<ChatMessageDto>.toOutcome(): SendOutcome = when (code()) {
+        200, 201 -> SendOutcome.Answered(body()?.toDomain() ?: error("응답 본문이 비어있습니다 (${code()})"))
+        202 -> SendOutcome.Queued(body()?.toDomain() ?: error("응답 본문이 비어있습니다 (202)"))
+        503 -> {
+            val err = runCatching {
+                Gson().fromJson(errorBody()?.charStream(), ChatGenerationErrorDto::class.java)
+            }.getOrNull()
+            val id = err?.messageId ?: error("AI 응답 생성 실패 (503)")
+            SendOutcome.Failed(id.toString())
+        }
+        else -> error("메시지 전송 실패 (${code()})")
     }
 
     private fun ChatRoomListDto.toDomain() = ChatSession(
@@ -78,6 +99,8 @@ class ChatRepositoryImpl @Inject constructor(
         } ?: emptyList(),
         createdAt = createdAt.take(19).replace("T", " "),
         blocks = if (schemaVersion == 1) blocks.orEmpty().mapNotNull { it.toDomain() } else emptyList(),
+        queueStatus = QueueStatus.from(queueStatus),
+        replyId = replyId?.toString(),
     )
 
     /** 모르는 블록은 fallback_text 가 있으면 텍스트로, 없으면 건너뜀 (설계 문서 호환 규칙) */

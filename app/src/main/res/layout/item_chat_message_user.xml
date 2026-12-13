@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="end"
-    android:orientation="horizontal"
+    android:orientation="vertical"
     android:paddingTop="6dp"
     android:paddingBottom="6dp">
 
@@ -19,5 +19,18 @@
         android:paddingVertical="10dp"
         android:textColor="@color/white"
         android:textSize="15sp" />
+
+    <!-- 답변 생성 실패 표시 (queue_status=failed). 재시도는 빈 입력창의 전송 버튼 -->
+    <TextView
+        android:id="@+id/tv_status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="56dp"
+        android:layout_marginTop="4dp"
+        android:fontFamily="@font/pretendard_regular"
+        android:gravity="end"
+        android:textColor="@color/ds_error"
+        android:textSize="12sp"
+        android:visibility="gone" />
 
 </LinearLayout>
