@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 스플래시 배경 (Figma A01): 화면 54% 지점부터 아래로 초록 그라데이션 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="@color/ds_background" />
+    <gradient
+        android:angle="270"
+        android:centerColor="@color/ds_background"
+        android:centerY="0.543"
+        android:endColor="@color/splash_gradient_end"
+        android:startColor="@color/ds_background"
+        android:type="linear" />
 </shape>

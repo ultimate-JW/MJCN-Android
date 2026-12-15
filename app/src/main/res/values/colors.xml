@@ -10,6 +10,8 @@
     <color name="ds_primary_container">#EEF7F1</color>  <!-- 칩/선택 배경 -->
     <color name="ds_on_primary">#1B211E</color>         <!-- 파스텔 위 글자 (흰색 금지) -->
     <color name="ds_background">#F6F8F7</color>         <!-- 화면 배경 -->
+    <color name="splash_gradient_end">#D0E7D9</color>   <!-- 스플래시 하단 (Figma A01) -->
+    <color name="launcher_background">#DFF1E6</color>   <!-- 앱 아이콘 바탕 -->
     <color name="ds_surface">#FFFFFF</color>            <!-- 카드·시트 -->
     <color name="ds_surface_variant">#F0F3F1</color>    <!-- 입력창·보조 영역 -->
     <color name="ds_border">#E3E8E5</color>
