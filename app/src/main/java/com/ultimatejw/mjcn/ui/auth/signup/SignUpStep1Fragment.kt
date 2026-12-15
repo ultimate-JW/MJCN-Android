@@ -15,6 +15,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import kotlinx.coroutines.launch
+import com.ultimatejw.mjcn.domain.model.ProfileSemester
 import com.ultimatejw.mjcn.R
 import com.ultimatejw.mjcn.databinding.FragmentSignupStep1Binding
 import com.ultimatejw.mjcn.ui.common.ListPickerBottomSheet
@@ -91,7 +92,7 @@ class SignUpStep1Fragment : Fragment() {
 
     private fun setupPickers() {
         val grades = listOf("1학년", "2학년", "3학년", "4학년", "5학년")
-        val semesters = listOf("1학기", "2학기")
+        val semesters = ProfileSemester.labels
         val entranceYears = (2026 downTo 2021).map { "${it}" }
         val graduationTerms = listOf(
             "선택 안 함", "2026년 2월", "2026년 8월",
@@ -216,11 +217,7 @@ class SignUpStep1Fragment : Fragment() {
         val gradeIndex = if (selectedGrade != null) {
             selectedGrade!!.replace("학년", "").toIntOrNull() ?: 0
         } else 0
-        val semesterIndex = when (selectedSemester) {
-            "1학기" -> 1
-            "2학기" -> 2
-            else -> 0
-        }
+        val semesterIndex = ProfileSemester.codeOf(selectedSemester)
         val entranceYear = selectedEntranceYear?.toIntOrNull() ?: 0
 
         viewModel.onStep1Changed(name, gradeIndex, semesterIndex, entranceYear)

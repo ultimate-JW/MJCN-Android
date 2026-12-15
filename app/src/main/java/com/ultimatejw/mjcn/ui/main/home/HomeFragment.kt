@@ -11,6 +11,7 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.ultimatejw.mjcn.domain.model.ProfileSemester
 import com.ultimatejw.mjcn.R
 import com.ultimatejw.mjcn.data.demo.DemoData
 import com.ultimatejw.mjcn.databinding.FragmentHomeBinding
@@ -99,7 +100,7 @@ class HomeFragment : Fragment() {
         b.tvTitle.text = if (name.isNotBlank()) "${name}님, 안녕하세요" else "안녕하세요!"
         b.tvSubtitle.text = user?.let {
             val major = it.major ?: it.department ?: ""
-            "$major ${it.grade}학년 · ${DemoData.academicYear()}-${it.semester.coerceIn(1, 2)}학기".trim()
+            "$major ${it.grade}학년 · ${DemoData.academicYear()}-${ProfileSemester.regularTerm(it.semester)}학기".trim()
         }.orEmpty()
 
         // 졸업 · 종강

@@ -1,5 +1,6 @@
 package com.ultimatejw.mjcn.ui.main.settings
 
+import com.ultimatejw.mjcn.domain.model.ProfileSemester
 import com.ultimatejw.mjcn.ui.auth.signup.bindSignupHeader
 import android.os.Bundle
 import android.text.Editable
@@ -62,7 +63,7 @@ class ProfileEditBasicFragment : Fragment() {
 
     private fun setupPickers() {
         val grades = listOf("1학년", "2학년", "3학년", "4학년", "5학년")
-        val semesters = listOf("1학기", "2학기")
+        val semesters = ProfileSemester.labels
         val entranceYears = (2026 downTo 2021).map { "$it" }
         val graduationTerms = listOf(
             "선택 안 함", "2026년 2월", "2026년 8월",
@@ -186,11 +187,7 @@ class ProfileEditBasicFragment : Fragment() {
             viewModel.selectedGradeText = text
         }
         profile.semester?.let { semester ->
-            val text = when (semester) {
-                1 -> "1학기"
-                2 -> "2학기"
-                else -> null
-            }
+            val text = ProfileSemester.labelOf(semester)
             if (text != null) {
                 selectedSemester = text
                 binding.tvSemester.text = text
@@ -253,11 +250,7 @@ class ProfileEditBasicFragment : Fragment() {
         val gradeIndex = if (selectedGrade != null) {
             selectedGrade!!.replace("학년", "").toIntOrNull() ?: 0
         } else 0
-        val semesterIndex = when (selectedSemester) {
-            "1학기" -> 1
-            "2학기" -> 2
-            else -> 0
-        }
+        val semesterIndex = ProfileSemester.codeOf(selectedSemester)
         val entranceYear = selectedEntranceYear?.toIntOrNull() ?: 0
         viewModel.onBasicChanged(name, gradeIndex, semesterIndex, entranceYear)
     }

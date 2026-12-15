@@ -9,6 +9,7 @@ import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import com.ultimatejw.mjcn.domain.model.ProfileSemester
 import com.ultimatejw.mjcn.R
 import com.ultimatejw.mjcn.data.demo.DemoData
 import com.ultimatejw.mjcn.databinding.FragmentMyStudyBinding
@@ -76,7 +77,7 @@ class MyStudyFragment : Fragment() {
     private fun renderUser(user: User?) {
         if (user == null) return
         val major = user.major ?: user.department ?: ""
-        val term = "${DemoData.academicYear()}-${user.semester.coerceIn(1, 2)}학기"
+        val term = "${DemoData.academicYear()}-${ProfileSemester.regularTerm(user.semester)}학기"
         b.tvSubtitle.text = "${major} ${user.grade}학년 · $term".trim()
     }
 
