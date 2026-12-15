@@ -13,7 +13,7 @@
             android:layout_width="88dp"
             android:layout_height="88dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_splash_logo"
+            android:src="@drawable/ic_ds_logo"
             app:layout_constraintBottom_toTopOf="@id/tv_app_name"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
