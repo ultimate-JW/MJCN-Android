@@ -74,4 +74,54 @@ sealed interface ChatBlock {
         /** noticeId 가 있으면 앱 내 소식 상세로, 없으면 url 을 연다 */
         data class Source(val tag: String, val title: String, val noticeId: String?, val url: String?)
     }
+
+    /** B03 과목 선택 카드. 과목을 고르고 버튼을 누르면 [submitMessage] 를 일반 메시지로 전송한다 */
+    data class CourseSelect(
+        val title: String,
+        val maxSelect: Int,
+        val submitLabel: String,
+        val items: List<Course>,
+    ) : ChatBlock {
+        data class Course(
+            val code: String,
+            val name: String,
+            val category: String,
+            val credits: Int?,
+            val reasons: List<String>,
+            val sectionCount: Int,
+            val schedule: String,
+        )
+
+        /** 서버·iOS 와 같은 전송 형식. 서버가 괄호 안 학수번호를 읽어 시간표를 만든다 */
+        fun submitMessage(selected: Set<String>): String =
+            items.filter { it.code in selected }.joinToString(", ") { "${it.name}(${it.code})" } + " 과목으로 시간표 짜줘"
+
+        /** 카드 다음 사용자 메시지에서 고른 학수번호를 복원 */
+        fun pickedCodes(message: String): Set<String> {
+            val found = CODE_IN_PARENS.findAll(message).map { it.groupValues[1].trim() }.toSet()
+            return items.map { it.code }.filter { it in found }.toSet()
+        }
+
+        private companion object {
+            val CODE_IN_PARENS = Regex("\\(([^()]+)\\)")
+        }
+    }
+
+    /** B04 대외활동 순위 카드. infoId 가 있으면 앱 내 상세, url 은 신청 사이트 */
+    data class ContestList(val title: String, val items: List<Contest>) : ChatBlock {
+        data class Contest(
+            val rank: Int,
+            val infoId: String?,
+            val title: String,
+            val organizer: String,
+            val categories: List<String>,
+            val endDate: String?,
+            val url: String?,
+        )
+    }
+
+    /** 답변 아래 추천 질문. 누르면 prompt 를 입력창에 채운다 (바로 전송하지 않음) */
+    data class Suggestions(val items: List<Suggestion>) : ChatBlock {
+        data class Suggestion(val label: String, val prompt: String)
+    }
 }

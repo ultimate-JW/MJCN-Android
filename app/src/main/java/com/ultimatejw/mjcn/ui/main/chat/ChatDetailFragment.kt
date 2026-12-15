@@ -65,6 +65,8 @@ class ChatDetailFragment : Fragment() {
 
         viewModel.loadRoom(sessionId)
         if (initialMessage.isNotBlank()) {
+            // 상세 화면에 갔다 돌아오면 뷰가 다시 만들어지므로, 같은 질문이 또 전송되지 않게 지운다
+            arguments?.remove("initialMessage")
             viewModel.sendMessage(initialMessage)
         }
     }
@@ -80,6 +82,13 @@ class ChatDetailFragment : Fragment() {
                     androidx.core.os.bundleOf("noticeId" to noticeId)
                 )
             }
+            it.onInfoClick = { infoId ->
+                findNavController().navigate(
+                    R.id.action_chatDetail_to_infoDetail,
+                    androidx.core.os.bundleOf("infoId" to infoId)
+                )
+            }
+            it.onCourseSubmit = { message -> viewModel.sendMessage(message) }
             it.onSuggestionClick = { suggestion ->
                 binding.etMessage.setText(suggestion)
                 binding.etMessage.setSelection(suggestion.length)

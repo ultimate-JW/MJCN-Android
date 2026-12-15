@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AI 답변 대외활동 순위 카드 (Figma B04) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="10dp"
+    android:background="@drawable/bg_ds_card_outline"
+    android:foreground="?attr/selectableItemBackground"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/tv_rank"
+            style="@style/DS.Text.CaptionStrong"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:background="@drawable/bg_ds_circle_container"
+            android:backgroundTint="@color/ds_text_primary"
+            android:gravity="center"
+            android:textColor="@color/white" />
+
+        <TextView
+            android:id="@+id/tv_dday"
+            style="@style/DS.Tag"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:textColor="@color/ds_text_secondary" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tv_title"
+        style="@style/DS.Text.Body1Strong"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:lineSpacingExtra="2dp" />
+
+    <TextView
+        android:id="@+id/tv_organizer"
+        style="@style/DS.Text.Body2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="@color/ds_text_secondary"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/tv_categories"
+        style="@style/DS.Text.Body2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:textColor="@color/ds_text_secondary"
+        android:textSize="13sp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_open"
+        style="@style/DS.Button.Primary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:minHeight="44dp"
+        android:text="신청 사이트 열기"
+        android:textColor="@color/ds_text_primary"
+        android:textSize="14sp"
+        app:backgroundTint="@color/ds_surface_variant"
+        app:icon="@drawable/ic_ms_open_in_new"
+        app:iconGravity="textEnd"
+        app:iconSize="16dp"
+        app:iconTint="@color/ds_text_primary" />
+</LinearLayout>

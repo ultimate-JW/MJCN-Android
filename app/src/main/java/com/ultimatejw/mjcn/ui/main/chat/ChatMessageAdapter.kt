@@ -31,6 +31,13 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
     var onRetry: ((String) -> Unit)? = null
     /** 참고한 소식(navigate) 클릭 → 앱 내 공지 상세 (공지 id) */
     var onNewsClick: ((String) -> Unit)? = null
+    /** 대외활동 순위 카드 클릭 → 앱 내 대외활동 상세 (정보 id) */
+    var onInfoClick: ((String) -> Unit)? = null
+    /** 과목 선택 카드 전송 → 만들어진 문장을 일반 메시지로 보냄 */
+    var onCourseSubmit: ((String) -> Unit)? = null
+
+    /** 과목 선택 카드에서 아직 보내지 않은 선택 (메시지 id → 학수번호). 스크롤로 뷰가 재활용돼도 유지 */
+    private val courseSelections = mutableMapOf<String, MutableSet<String>>()
 
     /** 빈 입력창의 전송 버튼으로 재시도할 실패 질문 id — 해당 말풍선에 재시도 안내를 붙인다 */
     var retryTargetId: String? = null
@@ -51,6 +58,18 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
             val pos = super.getItemCount()
             if (value) notifyItemInserted(pos) else notifyItemRemoved(pos)
         }
+
+    /** 카드 다음에 질문이 생기거나 사라지면(전송 실패) 답변 내용은 그대로여도 카드 잠금 상태가 바뀌므로 다시 그린다 */
+    override fun onCurrentListChanged(previousList: List<ChatMessage>, currentList: List<ChatMessage>) {
+        currentList.forEachIndexed { i, message ->
+            if (message.blocks.none { it is ChatBlock.CourseSelect }) return@forEachIndexed
+            val old = previousList.indexOfFirst { it.id == message.id }
+            if (old >= 0 && nextUserMessage(previousList, old) != nextUserMessage(currentList, i)) notifyItemChanged(i)
+        }
+    }
+
+    private fun nextUserMessage(list: List<ChatMessage>, position: Int): String? =
+        list.asSequence().drop(position + 1).firstOrNull { it.isFromUser }?.content
 
     override fun getItemCount() = super.getItemCount() + if (showLoading) 1 else 0
 
@@ -76,9 +95,16 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
             is AiViewHolder   -> {
                 val prevUser = (position - 1 downTo 0).asSequence()
                     .map { getItem(it) }.firstOrNull { it.isFromUser }?.content
-                holder.bind(message, onSuggestionClick, onNewsClick) {
-                    prevUser?.let { q -> onRetry?.invoke(q) }
-                }
+                holder.bind(
+                    message = message,
+                    nextUserMessage = nextUserMessage(currentList, position),
+                    courseSelection = courseSelections.getOrPut(message.id) { mutableSetOf() },
+                    onSuggestionClick = onSuggestionClick,
+                    onNewsClick = onNewsClick,
+                    onInfoClick = onInfoClick,
+                    onCourseSubmit = { onCourseSubmit?.invoke(it) },
+                    onRetry = { prevUser?.let { q -> onRetry?.invoke(q) } },
+                )
             }
         }
     }
@@ -110,8 +136,12 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
 
         fun bind(
             message: ChatMessage,
+            nextUserMessage: String?,
+            courseSelection: MutableSet<String>,
             onSuggestionClick: ((String) -> Unit)?,
             onNewsClick: ((String) -> Unit)?,
+            onInfoClick: ((String) -> Unit)?,
+            onCourseSubmit: (String) -> Unit,
             onRetry: () -> Unit,
         ) {
             val content = message.content
@@ -127,8 +157,10 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
 
             // 서버 읽기형 블록이 있으면 블록 순서대로 그리고, referenced_items 는 중복 표시하지 않음
             if (message.blocks.isNotEmpty()) {
-                containerSuggestions.visibility = View.GONE
-                renderBlocks(ctx, message.blocks, onNewsClick, density)
+                renderBlocks(
+                    ctx, message.blocks, nextUserMessage, courseSelection,
+                    onSuggestionClick, onNewsClick, onInfoClick, onCourseSubmit, density,
+                )
                 return
             }
 
@@ -422,15 +454,38 @@ class ChatMessageAdapter : ListAdapter<ChatMessage, RecyclerView.ViewHolder>(Dif
         private fun renderBlocks(
             ctx: android.content.Context,
             blocks: List<ChatBlock>,
+            nextUserMessage: String?,
+            courseSelection: MutableSet<String>,
+            onSuggestionClick: ((String) -> Unit)?,
             onNewsClick: ((String) -> Unit)?,
+            onInfoClick: ((String) -> Unit)?,
+            onCourseSubmit: (String) -> Unit,
             density: Float,
         ) {
             var sources: ChatBlock.Sources? = null
+            var suggestions: ChatBlock.Suggestions? = null
             blocks.forEach { block ->
                 when (block) {
                     is ChatBlock.Text -> renderLines(ctx, containerContent, block.markdown, density)
                     is ChatBlock.Card -> addBlockCard(ctx, block, density)
+                    is ChatBlock.CourseSelect -> {
+                        bulletCard = null
+                        ChatBlockViews.addCourseSelect(
+                            containerContent, block, nextUserMessage, courseSelection, onCourseSubmit)
+                    }
+                    is ChatBlock.ContestList -> {
+                        bulletCard = null
+                        ChatBlockViews.addContestList(containerContent, block, onInfoClick)
+                    }
                     is ChatBlock.Sources -> sources = block
+                    is ChatBlock.Suggestions -> suggestions = block
+                }
+            }
+            val suggested = suggestions?.items.orEmpty()
+            containerSuggestions.visibility = if (suggested.isEmpty()) View.GONE else View.VISIBLE
+            suggested.forEach { item ->
+                addSuggestionItem(ctx, containerSuggestionItems, item.label, density) {
+                    onSuggestionClick?.invoke(item.prompt)
                 }
             }
             val src = sources?.items.orEmpty()

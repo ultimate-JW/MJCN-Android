@@ -53,13 +53,15 @@ data class ChatGenerationErrorDto(
     @SerializedName("message_id") val messageId: Int? = null,
 )
 
-/** 읽기형 블록 하나. type 에 따라 일부 필드만 채워짐 (text / card / sources) */
+/** 읽기형 블록 하나. type 에 따라 일부 필드만 채워짐 (text / card / sources / course_select / contest_list / suggestions) */
 data class ChatBlockDto(
     val type: String? = null,
     val markdown: String? = null,
     val title: String? = null,
     val sections: List<ChatBlockSectionDto>? = null,
-    val items: List<ChatBlockSourceDto>? = null,
+    val items: List<ChatBlockItemDto>? = null,
+    @SerializedName("max_select") val maxSelect: Int? = null,
+    @SerializedName("submit_label") val submitLabel: String? = null,
     @SerializedName("fallback_text") val fallbackText: String? = null,
 )
 
@@ -68,10 +70,30 @@ data class ChatBlockSectionDto(
     val bullets: List<String>? = null,
 )
 
-data class ChatBlockSourceDto(
-    val tag: String? = null,
+/** 블록 항목. 블록 type 에 따라 해당하는 필드만 채워짐 */
+data class ChatBlockItemDto(
     val title: String? = null,
+    // sources
+    val tag: String? = null,
     val action: ChatBlockActionDto? = null,
+    // course_select
+    @SerializedName("course_code") val courseCode: String? = null,
+    val name: String? = null,
+    val category: String? = null,
+    val credits: Int? = null,
+    val reasons: List<String>? = null,
+    @SerializedName("section_count") val sectionCount: Int? = null,
+    val schedule: String? = null,
+    // contest_list
+    val rank: Int? = null,
+    val id: Long? = null,
+    val organizer: String? = null,
+    val categories: List<String>? = null,
+    @SerializedName("end_date") val endDate: String? = null,
+    val url: String? = null,
+    // suggestions
+    val label: String? = null,
+    val prompt: String? = null,
 )
 
 data class ChatBlockActionDto(

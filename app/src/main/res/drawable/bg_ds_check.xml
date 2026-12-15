@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 목록 선택 체크 원 (state_selected) -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <shape android:shape="oval">
+            <solid android:color="@color/ds_primary_deep" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/ds_surface" />
+            <stroke android:width="1.5dp" android:color="@color/ds_disabled" />
+        </shape>
+    </item>
+</selector>

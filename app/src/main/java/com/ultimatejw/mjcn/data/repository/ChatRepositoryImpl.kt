@@ -124,6 +124,53 @@ class ChatRepositoryImpl @Inject constructor(
             }
             .takeIf { it.isNotEmpty() }
             ?.let { ChatBlock.Sources(it) }
+        "course_select" -> items.orEmpty()
+            .mapNotNull { c ->
+                val code = c.courseCode?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                val name = c.name?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                ChatBlock.CourseSelect.Course(
+                    code = code,
+                    name = name,
+                    category = c.category.orEmpty(),
+                    credits = c.credits,
+                    reasons = c.reasons.orEmpty().filter { it.isNotBlank() },
+                    sectionCount = c.sectionCount ?: 0,
+                    schedule = c.schedule.orEmpty(),
+                )
+            }
+            .takeIf { it.isNotEmpty() }
+            ?.let {
+                ChatBlock.CourseSelect(
+                    title = title ?: "다음 학기 추천 과목",
+                    maxSelect = (maxSelect ?: 10).coerceAtLeast(1),
+                    submitLabel = submitLabel ?: "선택한 과목으로 시간표 짜기",
+                    items = it,
+                )
+            }
+        "contest_list" -> items.orEmpty()
+            .mapIndexedNotNull { i, c ->
+                val t = c.title?.takeIf { it.isNotBlank() } ?: return@mapIndexedNotNull null
+                val link = c.url?.takeIf { it.isNotBlank() }
+                if (c.id == null && link == null) return@mapIndexedNotNull null
+                ChatBlock.ContestList.Contest(
+                    rank = c.rank ?: (i + 1),
+                    infoId = c.id?.toString(),
+                    title = t,
+                    organizer = c.organizer.orEmpty(),
+                    categories = c.categories.orEmpty().filter { it.isNotBlank() },
+                    endDate = c.endDate,
+                    url = link,
+                )
+            }
+            .takeIf { it.isNotEmpty() }
+            ?.let { ChatBlock.ContestList(title ?: "맞춤 대외활동", it) }
+        "suggestions" -> items.orEmpty()
+            .mapNotNull { s ->
+                val prompt = (s.prompt ?: s.label)?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                ChatBlock.Suggestions.Suggestion(s.label?.takeIf { it.isNotBlank() } ?: prompt, prompt)
+            }
+            .takeIf { it.isNotEmpty() }
+            ?.let { ChatBlock.Suggestions(it) }
         else -> fallbackText?.takeIf { it.isNotBlank() }?.let { ChatBlock.Text(it) }
     }
 }
