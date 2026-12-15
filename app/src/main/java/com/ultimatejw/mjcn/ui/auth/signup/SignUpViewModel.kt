@@ -474,9 +474,6 @@ class SignUpViewModel @Inject constructor(
 
                 // 1) Step1 + Step2 → PATCH /profile/
                 val (gradYear, gradMonth) = parseGraduationTerm(graduationTerm)
-                val combinedMajor = listOf(college, department, major)
-                    .filter { it.isNotBlank() }
-                    .joinToString(" · ")
                 val profileResult = profileRepository.patchProfile(
                     name = name.takeIf { it.isNotBlank() },
                     grade = grade.takeIf { it > 0 },
@@ -484,7 +481,7 @@ class SignUpViewModel @Inject constructor(
                     admissionYear = entranceYear.takeIf { it > 0 },
                     graduationYear = gradYear,
                     graduationMonth = gradMonth,
-                    major = combinedMajor.takeIf { it.isNotBlank() }
+                    major = major.takeIf { it.isNotBlank() }
                 )
                 if (profileResult.isFailure) {
                     emitFailure(profileResult.exceptionOrNull()!!, "기본 정보 저장에 실패했습니다.")

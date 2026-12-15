@@ -415,7 +415,7 @@ class ProfileEditViewModel @Inject constructor(
         viewModelScope.launch {
             _isSaving.value = true
             try {
-                profileRepository.patchProfile(major = "$college · $department · $major")
+                profileRepository.patchProfile(major = major)
                     .onSuccess { refreshUserFromProfile(); _saveResult.send(ProfileSaveResult.Success) }
                     .onFailure { t -> _saveResult.send(ProfileSaveResult.Failure(t.message ?: "저장에 실패했습니다.")) }
             } finally {

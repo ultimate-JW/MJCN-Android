@@ -14,6 +14,7 @@ import androidx.navigation.fragment.findNavController
 import kotlinx.coroutines.launch
 import com.ultimatejw.mjcn.R
 import com.ultimatejw.mjcn.databinding.FragmentSignupStep2Binding
+import com.ultimatejw.mjcn.domain.model.UniversityMajor
 // [추가] BottomSheet 피커 import
 import com.ultimatejw.mjcn.ui.common.ListPickerBottomSheet
 
@@ -28,36 +29,6 @@ class SignUpStep2Fragment : Fragment() {
     private var selectedCollege: String? = null
     private var selectedDepartment: String? = null
     private var selectedMajor: String? = null
-
-    private val universityData: Map<String, Map<String, List<String>>> = mapOf(
-        "화학·생명과학대학" to mapOf(
-            "화학과" to listOf("화학전공"),
-            "생명과학과" to listOf("생명과학전공"),
-            "식품영양학과" to listOf("식품영양학전공")
-        ),
-        "스마트시스템공과대학" to mapOf(
-            "기계공학과" to listOf("기계공학전공"),
-            "산업공학과" to listOf("산업공학전공"),
-            "교통공학과" to listOf("교통공학전공")
-        ),
-        "반도체·ICT대학" to mapOf(
-            "반도체공학부" to listOf("반도체공학전공"),
-            "전기전자공학부" to listOf("전기전자공학전공"),
-            "컴퓨터정보통신공학부" to listOf("컴퓨터공학전공", "정보통신공학전공"),
-            "산업경영공학과" to listOf("산업경영공학전공")
-        ),
-        "스포츠예술대학" to mapOf(
-            "체육학부" to listOf("체육학전공"),
-            "예술학부" to listOf("예술학전공")
-        ),
-        "건축대학" to mapOf(
-            "건축학과" to listOf("건축학전공"),
-            "건축공학과" to listOf("건축공학전공")
-        ),
-        "아너칼리지" to mapOf(
-            "아너칼리지학부" to listOf("아너칼리지전공")
-        )
-    )
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -99,7 +70,7 @@ class SignUpStep2Fragment : Fragment() {
 
     // BottomSheet 피커 클릭 리스너 설정
     private fun setupPickers() {
-        val colleges = universityData.keys.toList()
+        val colleges = UniversityMajor.colleges.keys.toList()
 
         // 대학 클릭 → BottomSheet
         binding.tvCollege.setOnClickListener {
@@ -127,7 +98,7 @@ class SignUpStep2Fragment : Fragment() {
         // 학부/학과 클릭 (대학 선택 후에만 동작)
         binding.tvDepartment.setOnClickListener {
             val college = selectedCollege ?: return@setOnClickListener
-            val departments = universityData[college]?.keys?.toList() ?: return@setOnClickListener
+            val departments = UniversityMajor.colleges[college]?.keys?.toList() ?: return@setOnClickListener
 
             ListPickerBottomSheet.newInstance(
                 title = getString(R.string.picker_department),
@@ -149,7 +120,7 @@ class SignUpStep2Fragment : Fragment() {
         binding.tvMajor.setOnClickListener {
             val college = selectedCollege ?: return@setOnClickListener
             val department = selectedDepartment ?: return@setOnClickListener
-            val majors = universityData[college]?.get(department) ?: return@setOnClickListener
+            val majors = UniversityMajor.colleges[college]?.get(department) ?: return@setOnClickListener
 
             ListPickerBottomSheet.newInstance(
                 title = getString(R.string.picker_major),

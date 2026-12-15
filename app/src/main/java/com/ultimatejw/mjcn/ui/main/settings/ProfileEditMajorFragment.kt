@@ -16,6 +16,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.ultimatejw.mjcn.R
 import com.ultimatejw.mjcn.databinding.FragmentSignupStep2Binding
+import com.ultimatejw.mjcn.domain.model.UniversityMajor
 import com.ultimatejw.mjcn.ui.common.ListPickerBottomSheet
 import com.ultimatejw.mjcn.ui.common.LoadingDialog
 import dagger.hilt.android.AndroidEntryPoint
@@ -34,36 +35,6 @@ class ProfileEditMajorFragment : Fragment() {
     private var selectedMajor: String? = null
 
     private var prefilled = false
-
-    private val universityData: Map<String, Map<String, List<String>>> = mapOf(
-        "화학·생명과학대학" to mapOf(
-            "화학과" to listOf("화학전공"),
-            "생명과학과" to listOf("생명과학전공"),
-            "식품영양학과" to listOf("식품영양학전공")
-        ),
-        "스마트시스템공과대학" to mapOf(
-            "기계공학과" to listOf("기계공학전공"),
-            "산업공학과" to listOf("산업공학전공"),
-            "교통공학과" to listOf("교통공학전공")
-        ),
-        "반도체·ICT대학" to mapOf(
-            "반도체공학부" to listOf("반도체공학전공"),
-            "전기전자공학부" to listOf("전기전자공학전공"),
-            "컴퓨터정보통신공학부" to listOf("컴퓨터공학전공", "정보통신공학전공"),
-            "산업경영공학과" to listOf("산업경영공학전공")
-        ),
-        "스포츠예술대학" to mapOf(
-            "체육학부" to listOf("체육학전공"),
-            "예술학부" to listOf("예술학전공")
-        ),
-        "건축대학" to mapOf(
-            "건축학과" to listOf("건축학전공"),
-            "건축공학과" to listOf("건축공학전공")
-        ),
-        "아너칼리지" to mapOf(
-            "아너칼리지학부" to listOf("아너칼리지전공")
-        )
-    )
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -99,7 +70,7 @@ class ProfileEditMajorFragment : Fragment() {
     }
 
     private fun setupPickers() {
-        val colleges = universityData.keys.toList()
+        val colleges = UniversityMajor.colleges.keys.toList()
 
         binding.tvCollege.setOnClickListener {
             ListPickerBottomSheet.newInstance(
@@ -124,7 +95,7 @@ class ProfileEditMajorFragment : Fragment() {
 
         binding.tvDepartment.setOnClickListener {
             val college = selectedCollege ?: return@setOnClickListener
-            val departments = universityData[college]?.keys?.toList() ?: return@setOnClickListener
+            val departments = UniversityMajor.colleges[college]?.keys?.toList() ?: return@setOnClickListener
             ListPickerBottomSheet.newInstance(
                 title = getString(R.string.picker_department),
                 items = departments,
@@ -144,7 +115,7 @@ class ProfileEditMajorFragment : Fragment() {
         binding.tvMajor.setOnClickListener {
             val college = selectedCollege ?: return@setOnClickListener
             val department = selectedDepartment ?: return@setOnClickListener
-            val majors = universityData[college]?.get(department) ?: return@setOnClickListener
+            val majors = UniversityMajor.colleges[college]?.get(department) ?: return@setOnClickListener
             ListPickerBottomSheet.newInstance(
                 title = getString(R.string.picker_major),
                 items = majors,
@@ -200,14 +171,12 @@ class ProfileEditMajorFragment : Fragment() {
     }
 
     private fun prefillFromProfile(profile: com.ultimatejw.mjcn.data.remote.dto.profile.ProfileResponse) {
-        val majorStr = profile.major ?: return
-        val parts = majorStr.split(" · ")
-        if (parts.size < 3) return
-        val college = parts[0]
-        val department = parts[1]
-        val major = parts[2]
-        // Only pre-fill if the college exists in our data
-        if (!universityData.containsKey(college)) return
+        val saved = UniversityMajor.parse(profile.major) ?: return
+        val college = saved.college ?: return
+        val department = saved.department ?: return
+        val major = saved.major
+        // 목록에 있는 단과대일 때만 채운다
+        if (!UniversityMajor.colleges.containsKey(college)) return
         selectedCollege = college
         binding.tvCollege.text = college
         binding.tvCollege.setBackgroundResource(R.drawable.bg_input_field_active)

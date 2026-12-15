@@ -8,7 +8,7 @@ interface ProfileRepository {
 
     /**
      * Step1+2 묶음 저장. nullable 파라미터는 보내지 않음.
-     * @param major 대학·학부·전공을 합친 문자열(서버 필드 1개).
+     * @param major 전공명만 (예: "컴퓨터공학전공"). 서버가 졸업요건 조회에 그대로 사용한다.
      */
     suspend fun patchProfile(
         name: String? = null,
