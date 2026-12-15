@@ -26,7 +26,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // 서버 주소는 한 곳에서만 관리 (NetworkModule·TokenRefreshAuthenticator 공용)
-        buildConfigField("String", "BASE_URL", "\"http://3.34.185.127:8000/\"")
+        buildConfigField("String", "BASE_URL", "\"http://3.38.208.159:8000/\"")
     }
 
     // 릴리스 서명: local.properties 에 아래 4개가 있으면 사용 (키 파일·비밀번호는 커밋 금지)
