@@ -109,8 +109,9 @@ internal object ChatBlockViews {
             card.findViewById<TextView>(R.id.tv_title).text = contest.title
             card.findViewById<TextView>(R.id.tv_organizer)
                 .setTextOrGone(contest.organizer.takeIf { it.isNotBlank() }?.let { "주최  $it" }.orEmpty())
-            card.findViewById<TextView>(R.id.tv_categories)
-                .setTextOrGone(contest.categories.takeIf { it.isNotEmpty() }?.joinToString(" · ", "분야  ").orEmpty())
+            // 분야 칩은 한 줄에 들어가도록 2개까지만
+            card.findViewById<TextView>(R.id.tv_category1).setTextOrGone(contest.categories.getOrNull(0).orEmpty())
+            card.findViewById<TextView>(R.id.tv_category2).setTextOrGone(contest.categories.getOrNull(1).orEmpty())
             card.findViewById<View>(R.id.btn_open).apply {
                 visibility = if (contest.url == null) View.GONE else View.VISIBLE
                 setOnClickListener { ctx.openUrlSafely(contest.url) }

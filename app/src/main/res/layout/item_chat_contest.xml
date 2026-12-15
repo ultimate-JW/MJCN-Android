@@ -26,11 +26,37 @@
             android:textColor="@color/white" />
 
         <TextView
-            android:id="@+id/tv_dday"
+            android:id="@+id/tv_source"
             style="@style/DS.Tag"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
+            android:backgroundTint="@color/ds_primary_container"
+            android:text="교외"
+            android:textColor="@color/ds_primary_deep" />
+
+        <TextView
+            android:id="@+id/tv_category1"
+            style="@style/DS.Tag"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:textColor="@color/ds_text_secondary" />
+
+        <TextView
+            android:id="@+id/tv_category2"
+            style="@style/DS.Tag"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:textColor="@color/ds_text_secondary" />
+
+        <TextView
+            android:id="@+id/tv_dday"
+            style="@style/DS.Tag"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
             android:textColor="@color/ds_text_secondary" />
     </LinearLayout>
 
@@ -48,15 +74,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:textColor="@color/ds_text_secondary"
-        android:textSize="13sp" />
-
-    <TextView
-        android:id="@+id/tv_categories"
-        style="@style/DS.Text.Body2"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
         android:textColor="@color/ds_text_secondary"
         android:textSize="13sp" />
 
